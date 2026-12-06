@@ -124,7 +124,12 @@ changed = False
 CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
 
 for ins in CATALOG_INSERTS:
-    if ins['new'] in c:
+    # Вставка могла быть расширена следующими пунктами каталога.
+    # В таком случае полная строка ins['new'] уже не совпадает с HTML,
+    # хотя все ссылки из этой вставки присутствуют.
+    added = ins['new'][len(ins['old']) - len('</ul>'):-len('</ul>')]
+    markers = [part.split('"', 1)[0] for part in added.split('href="')[1:]]
+    if ins['new'] in c or (markers and all(marker in c for marker in markers)):
         print('SKIP catalog insert')
         continue
     if c.count(ins['old']) != 1:
