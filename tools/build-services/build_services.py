@@ -17,3 +17,128 @@ ROOT = os.getcwd()
 from spec1 import SERVICES_A, NEW_DATE
 from spec2 import SERVICES_B, CATALOG_INSERTS, SITEMAP_URLS
 from spec3 import SERVICES_C, CATALOG_INSERTS_C, CATEGORY_PATCHES, SITEMAP_URLS_C, NEW_DATE_C
+
+NEW_DATE = NEW_DATE_C
+
+SERVICES = {}
+SERVICES.update(SERVICES_A)
+SERVICES.update(SERVICES_B)
+SERVICES.update(SERVICES_C)
+
+BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
+
+CONTACT_NOTE_LINKED = (
+    '<section class="kc-card"><h2>Заявка</h2>'
+    '<p class="kc-note"><a href="https://ipkorotkov.online/contacts/">Отправить заявку с сайта</a> — форма на странице контактов, либо напишите напрямую:</p>'
+    '<div class="kc-item"><span class="kc-label">Telegram</span>'
+    '<a href="https://t.me/+79641519362" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></div>'
+    '<div class="kc-item"><span class="kc-label">Электронная почта</span>'
+    '<a href="mailto:tochka_rosta24@list.ru">tochka_rosta24@list.ru</a></div>'
+    '<div class="kc-item"><span class="kc-label">MAX</span>'
+    '<a href="https://max.ru/u/f9LHodD0cOLDCVk4BwdKehW1RsW5hzz6v6N22YWoCYZJZyfWY8FRM7XEB7U" target="_blank" rel="noopener noreferrer">Написать в MAX</a></div>'
+    '</section>'
+)
+
+BODY_END_USLUGI = chr(10) + '</div>' + chr(10) + chr(9) + '</div>' + chr(10) + chr(9) + chr(10) + '</main>'
+
+
+def rep(text, old, new, n=None):
+    c = text.count(old)
+    if n is not None and c != n:
+        raise SystemExit('FAIL count: %r -> %d (expected %d)' % (old[:70], c, n))
+    return text.replace(old, new)
+
+
+def contact_block(path):
+    """Вставляет контактный блок перед концом body, если его ещё нет и хвост знакомый."""
+    s = open(path, encoding='utf-8').read()
+    if 'kc-card' in s:
+        return False
+    j = s.rfind(BODY_END_USLUGI)
+    if j == -1:
+        print('SKIP contact block (no known body end):', os.path.relpath(path, ROOT))
+        return False
+    s = s[:j] + CONTACT_NOTE_LINKED + s[j:]
+    open(path, 'w', encoding='utf-8').write(s)
+    return True
+
+
+TPL = os.path.join(ROOT, 'uslugi', 'sozdanie-sajtov', 'tehnicheskaya-seo-nastrojka', 'index.html')
+src = open(TPL, encoding='utf-8').read()
+
+OLD_PATH_PLAIN = 'sozdanie-sajtov/tehnicheskaya-seo-nastrojka'
+OLD_PATH_ESC = 'sozdanie-sajtov' + BS + '/' + 'tehnicheskaya-seo-nastrojka'
+
+for slug, sp in SERVICES.items():
+    cat, cat_name = sp['cat_slug'], sp['cat_name']
+    out = os.path.join(ROOT, 'uslugi', cat, slug, 'index.html')
+    if os.path.exists(out) and (cat + '/' + slug) in open(out, encoding='utf-8').read():
+        print('SKIP page:', cat + '/' + slug)
+        continue
+    s = src
+    s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
+    s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
+    s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '"', 1)
+    old_item = ('"item":"' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
+                + 'uslugi' + BS + '/' + 'sozdanie-sajtov' + BS + '/' + '"')
+    new_item = ('"item":"' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
+                + 'uslugi' + BS + '/' + cat + BS + '/' + '"')
+    s = rep(s, old_item, new_item, 1)
+    s = rep(s, '2026-11-24T22:12:52+00:00', NEW_DATE, 1)
+    s = rep(s, '2026-11-29T13:09:49+00:00', NEW_DATE, 2)
+    s = rep(s, 'Базовая техническая SEO-настройка WordPress | Коротков', sp['title'], 3)
+    s = rep(s, 'Базовая проверка WordPress: robots.txt, sitemap, Title, Description, canonical, robots и внутренние ссылки. Без обещаний позиций и массовой индексации.', sp['desc'], 3)
+    s = rep(s, 'Техническая SEO-настройка сайта и подготовка к индексации', sp['h1'], 2)
+    start = '<div class="entry-content alignfull wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">' + chr(10)
+    end = chr(10) + '</div>' + chr(10) + chr(9) + '</div>' + chr(10) + chr(9) + chr(10) + '</main>'
+    i = s.index(start) + len(start)
+    j = s.index(end, i)
+    s = s[:i] + sp['body'] + s[j:]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(s)
+    print('OK page:', cat + '/' + slug)
+
+# Правки страниц категорий: направления становятся ссылками, новые направления в списки
+for patch in CATEGORY_PATCHES:
+    p = os.path.join(ROOT, patch['path'])
+    f = open(p, encoding='utf-8').read()
+    if patch['new'] in f:
+        print('SKIP category patch:', patch['path'])
+        continue
+    if f.count(patch['old']) != 1:
+        raise SystemExit('CATEGORY FAIL: %s %r' % (patch['path'], patch['old'][:60]))
+    f = f.replace(patch['old'], patch['new'])
+    open(p, 'w', encoding='utf-8').write(f)
+    print('OK category patch:', patch['path'])
+
+# Контактный блок на все страницы услуг (включая шаблонную и существующие)
+added = 0
+for p in glob.glob(os.path.join(ROOT, 'uslugi', '*', '*', 'index.html')):
+    if contact_block(p):
+        added += 1
+print('OK contact blocks added:', added)
+
+CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
+c = open(CATALOG, encoding='utf-8').read()
+changed = False
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
+
+for ins in CATALOG_INSERTS:
+    # Вставка могла быть расширена следующими пунктами каталога.
+    # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
+    # и для старых пунктов без href (например, «SQL Server для 1С»).
+    old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
+    new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
+    added_hrefs = new_hrefs - old_hrefs
+    if ins['new'] in c or (added_hrefs and all(href in c for href in added_hrefs)):
+        print('SKIP catalog insert')
+        continue
+    if c.count(ins['old']) != 1:
+        raise SystemExit('CATALOG FAIL: %r count=%d' % (ins['old'][:60], c.count(ins['old'])))
+    c = c.replace(ins['old'], ins['new'])
+    changed = True
+if changed:
+    with open(CATALOG, 'w', encoding='utf-8') as f:
+        f.write(c)
+print('OK catalog')
