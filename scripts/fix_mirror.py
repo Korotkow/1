@@ -39,6 +39,10 @@ Fixes:
     failures, so a broken mirror is never pushed.
 14. Publishes a "source code on GitHub" section on /portfolio/ linking
     to the open repositories (idempotent; older version replaced).
+15. Runs tools/build-services/build_services.py from main-repo: generates
+    5 new service pages (1C export, Metrika, Direct, AI automation,
+    marketplace cards) from the existing page template, updates the
+    /uslugi/ catalog links and post-sitemap.xml. Aborts on any mismatch.
 """
 import glob
 import json
@@ -137,6 +141,21 @@ if _r.stderr:
     print(_r.stderr)
 if _r.returncode != 0:
     print("REOPEN FAILED - aborting so the mirror is not committed broken")
+    sys.exit(1)
+
+# --- generate new service pages (one-shot) -------------------------------
+# tools/build-services/build_services.py (in main) creates the 5 new
+# service pages from the existing template, updates the /uslugi/ catalog
+# links and post-sitemap.xml. Aborts before committing on any mismatch.
+_r2 = subprocess.run(
+    [sys.executable, os.path.join("main-repo", "tools", "build-services", "build_services.py"), "."],
+    capture_output=True, text=True,
+)
+print(_r2.stdout)
+if _r2.stderr:
+    print(_r2.stderr)
+if _r2.returncode != 0:
+    print("BUILD SERVICES FAILED - aborting so the mirror is not committed broken")
     sys.exit(1)
 
 html_files = sorted(
