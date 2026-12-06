@@ -37,8 +37,10 @@ for slug, sp in SERVICES.items():
     s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
     s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
     s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '"', 1)
-    old_item = '"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/' + BS + 'uslugi' + BS + '/' + BS + 'sozdanie-sajtov' + BS + '/' + BS + '"'
-    new_item = '"item":"https:' + BS + '/' + BS + 'ipkorotkov.online' + BS + '/' + BS + 'uslugi' + BS + '/' + BS + cat + BS + '/' + BS + '"'
+    old_item = ('"item":"https:' + BS + '/' + BS + 'ipkorotkov.online' + BS + '/'
+                + 'uslugi' + BS + '/' + 'sozdanie-sajtov' + BS + '/' + BS + '"')
+    new_item = ('"item":"https:' + BS + '/' + BS + 'ipkorotkov.online' + BS + '/'
+                + 'uslugi' + BS + '/' + cat + BS + '/' + BS + '"')
     s = rep(s, old_item, new_item, 1)
     s = rep(s, '2026-11-24T22:12:52+00:00', NEW_DATE, 1)
     s = rep(s, '2026-11-29T13:09:49+00:00', NEW_DATE, 2)
