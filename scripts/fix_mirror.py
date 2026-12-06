@@ -158,6 +158,15 @@ if _r2.returncode != 0:
     print("BUILD SERVICES FAILED - aborting so the mirror is not committed broken")
     sys.exit(1)
 
+
+# --- add Open Graph image to the five new analytics service pages --------
+# Runs after build_services.py creates the target pages and before cleanup.
+# The helper is idempotent and aborts the mirror run if any target is missing.
+subprocess.run(
+    [sys.executable, os.path.join("main-repo", "scripts", "add_og_image.py")],
+    check=True,
+)
+
 html_files = sorted(
     f for f in set(glob.glob("**/*.html", recursive=True))
     if not f.startswith("main-repo/") and os.path.isfile(f)
