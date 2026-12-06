@@ -43,11 +43,14 @@ def rep(text, old, new, n=None):
 
 
 def contact_block(path):
-    """Вставляет контактный блок перед концом body, если его ещё нет."""
+    """Вставляет контактный блок перед концом body, если его ещё нет и хвост знакомый."""
     s = open(path, encoding='utf-8').read()
     if 'kc-card' in s:
         return False
-    j = s.rindex(BODY_END_USLUGI)
+    j = s.rfind(BODY_END_USLUGI)
+    if j == -1:
+        print('SKIP contact block (no known body end):', os.path.relpath(path, ROOT))
+        return False
     s = s[:j] + CONTACT_NOTE_LINKED + s[j:]
     open(path, 'w', encoding='utf-8').write(s)
     return True
