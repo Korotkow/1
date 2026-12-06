@@ -336,6 +336,21 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/1s-avtomatizaciya-ucheta/integraciya-1s-s-sajtom/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/1s-avtomatizaciya-ucheta/obmen-1c-excel/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/1s-avtomatizaciya-ucheta/udalyonnyj-dostup-k-1s/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/1s-avtomatizaciya-ucheta/vygruzka-1c-excel/</loc>
 		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -421,6 +436,11 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/integraciya-s-crm/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/ispravlenie-oshibok-python-programmy/</loc>
 		<lastmod>2026-11-28T12:17:47+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -431,8 +451,18 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/rabota-s-api/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/razrabotka-nastolnoj-programmy-python/</loc>
 		<lastmod>2026-11-28T12:17:42+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/telegram-bot/</loc>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
