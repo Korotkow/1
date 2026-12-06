@@ -17,6 +17,9 @@ fix_mirror.py runs after the covers step). Idempotent:
 4. blog/index.html — drops the "Чертежи на заказ" card whose link points
    to a nonexistent page (404 on /blog/chertezhi-na-zakaz-kakie-dannye-
    nuzhny/), per Kostya 06.12.
+5. blog/zadachi-teryayutsya-v-rabochih-chatah/index.html — drops the
+   highlighted title tail " и как мессенджер это исправляет" per Kostya
+   06.12 (also updated in the ARTICLES card above).
 
 Exits non-zero when an expected replacement count does not match, so a
 broken page is never committed.
@@ -51,8 +54,7 @@ ARTICLES = [
     },
     {
         "slug": "zadachi-teryayutsya-v-rabochih-chatah",
-        "title": "Задачи теряются в рабочих чатах. Почему так происходит "
-                 "и как мессенджер это исправляет",
+        "title": "Задачи теряются в рабочих чатах. Почему так происходит",
         "desc": "«Перезвони заказчику», «собери отчёт до пятницы» — задачи "
                 "спрятаны внутри сообщений и часто теряются: чат построен "
                 "как лента. Как корпоративный мессенджер это исправляет.",
@@ -185,5 +187,34 @@ if DEAD_HREF in blog_doc:
     print("DEAD CARD: removed (Чертежи на заказ)")
 else:
     print("DEAD CARD skipped: not present")
+
+# --- 5) article page: drop the tail the author highlighted ----------------
+TAIL = " и как мессенджер это исправляет"
+ZADACHI_PAGE = os.path.join(ROOT, "blog", "zadachi-teryayutsya-v-rabochih-chatah", "index.html")
+if os.path.isfile(ZADACHI_PAGE):
+    with open(ZADACHI_PAGE, encoding="utf-8") as fh:
+        zad = fh.read()
+    n = zad.count(TAIL)
+    if n:
+        zad = zad.replace(TAIL, "")
+        with open(ZADACHI_PAGE, "w", encoding="utf-8") as fh:
+            fh.write(zad)
+        print("ZADACHI TITLE: tail removed in %d places" % n)
+    else:
+        print("ZADACHI TITLE skipped: tail already gone")
+else:
+    print("ZADACHI TITLE skipped: page not found (non-fatal)")
+
+# the same tail may sit in the /blog/ card inserted earlier
+with open(BLOG, encoding="utf-8") as fh:
+    blog_doc2 = fh.read()
+nb = blog_doc2.count(TAIL)
+if nb:
+    blog_doc2 = blog_doc2.replace(TAIL, "")
+    with open(BLOG, "w", encoding="utf-8") as fh:
+        fh.write(blog_doc2)
+    print("BLOG TITLE: tail removed in %d places" % nb)
+else:
+    print("BLOG TITLE skipped: tail already gone")
 
 print("HOME BLOCKS done")
