@@ -14,6 +14,9 @@ fix_mirror.py runs after the covers step). Idempotent:
 3. blog/<slug>/index.html — caps the featured image inline style
    (aspect-ratio:8/5;width:100%;object-fit:cover;) at 800px, centered,
    so the hero cover no longer stretches across the whole viewport.
+4. blog/index.html — drops the "Чертежи на заказ" card whose link points
+   to a nonexistent page (404 on /blog/chertezhi-na-zakaz-kakie-dannye-
+   nuzhny/), per Kostya 06.12.
 
 Exits non-zero when an expected replacement count does not match, so a
 broken page is never committed.
@@ -160,5 +163,27 @@ for name in sorted(os.listdir(blog_dir)):
     patched += 1
 
 print("COVER CAP: %d patched, %d skipped, %d untouched" % (patched, skipped, alien))
+
+# --- 4) blog page: drop the card linking to a nonexistent page ------------
+DEAD_HREF = "/blog/chertezhi-na-zakaz-kakie-dannye-nuzhny/"
+blog_path = os.path.join(ROOT, "blog", "index.html")
+with open(blog_path, encoding="utf-8") as fh:
+    blog_doc = fh.read()
+if DEAD_HREF in blog_doc:
+    pos = blog_doc.find('href="' + DEAD_HREF + '"')
+    start = blog_doc.rfind("<article", 0, pos)
+    end = blog_doc.find("</article>", pos)
+    if start == -1 or end == -1:
+        print("FATAL: cannot bound the dead card article", file=sys.stderr)
+        sys.exit(1)
+    if 'class="new-article"' not in blog_doc[start:start + 60]:
+        print("FATAL: dead card is not a new-article block", file=sys.stderr)
+        sys.exit(1)
+    blog_doc = blog_doc[:start] + blog_doc[end + len("</article>"):]
+    with open(blog_path, "w", encoding="utf-8") as fh:
+        fh.write(blog_doc)
+    print("DEAD CARD: removed (Чертежи на заказ)")
+else:
+    print("DEAD CARD skipped: not present")
 
 print("HOME BLOCKS done")
