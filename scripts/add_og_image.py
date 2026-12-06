@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Add the shared analytics Open Graph cover to exactly five new service pages.
+"""Add the shared analytics Open Graph cover to the analytics and parsing service pages.
 
 Runs from the gh-pages checkout root, after build_services.py has generated
 those pages. Idempotent: existing og:image tags are left unchanged.
@@ -18,6 +18,10 @@ TARGETS = {
     "vygruzka-1c-excel": "1s-avtomatizaciya-ucheta",
     "ii-avtomatizaciya-dokumenty": "programmirovanie-avtomatizaciya",
     "kartochki-tovarov-marketplejsov": "programmirovanie-avtomatizaciya",
+    "parser-cen": "parsing-obrabotka-dannyh",
+    "razrabotka-parsera-saytov": "parsing-obrabotka-dannyh",
+    "avtomatizaciya-excel-csv": "parsing-obrabotka-dannyh",
+    "konvertaciya-csv-xml-json-python": "parsing-obrabotka-dannyh",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
