@@ -8,9 +8,10 @@ fix_mirror.py runs after the covers step). Idempotent:
 1. index.html — removes the <!-- fresh-articles-section --> teaser block
    if present (the block used to sit on the homepage; per Kostya 06.12 it
    belongs on the blog page instead). The compact 220px card covers stay.
-2. blog/index.html — prepends the three latest blog posts to the
-   .new-articles-grid inside the "Новые материалы" block, guarded by the
-   <!-- fresh-articles-blog --> marker.
+2. blog/index.html — reverts the earlier insertion: removes the three
+   blog-post cards and the <!-- fresh-articles-blog --> marker from the
+   "Новые материалы" block (per Kostya 06.12: undo the insertion). The
+   pre-existing card (3D-моделирование) stays.
 3. blog/<slug>/index.html — caps the featured image inline style
    (aspect-ratio:8/5;width:100%;object-fit:cover;) at 800px, centered,
    so the hero cover no longer stretches across the whole viewport.
@@ -97,7 +98,7 @@ else:
     print("FATAL: homepage not found: %s" % HOME, file=sys.stderr)
     sys.exit(1)
 
-# --- 2) blog page: prepend the latest posts to "Новые материалы" ----------
+# --- 2) blog page: revert the fresh-articles insertion (Kostya 06.12) -----
 BLOG = os.path.join(ROOT, "blog", "index.html")
 if not os.path.isfile(BLOG):
     print("FATAL: blog page not found: %s" % BLOG, file=sys.stderr)
@@ -107,29 +108,30 @@ with open(BLOG, encoding="utf-8") as fh:
     blog = fh.read()
 
 BLOG_MARK = "<!-- fresh-articles-blog -->"
-if BLOG_MARK in blog:
-    print("FRESH BLOG skipped: articles already prepended")
+if BLOG_MARK not in blog:
+    print("FRESH BLOG skipped: nothing inserted")
 else:
     anchor = '<div class="new-articles-grid">'
-    if blog.count(anchor) != 1:
-        print("FATAL: expected exactly 1 new-articles-grid on the blog page,"
-              " got %d" % blog.count(anchor), file=sys.stderr)
+    seg_start = blog.find(BLOG_MARK)
+    if (seg_start - 1 - len(anchor) < 0
+            or blog[seg_start - 1] != "\n"
+            or blog[seg_start - 1 - len(anchor):seg_start - 1] != anchor):
+        print("FATAL: unexpected structure before fresh-articles-blog marker",
+              file=sys.stderr)
         sys.exit(1)
-    cards = "\n".join(
-        HOME_TPL.format(
-            slug=a["slug"], cover=a["cover"], alt=a["alt"],
-            title=a["title"], desc=a["desc"]
-        )
-        for a in ARTICLES
-    )
-    blog = blog.replace(
-        anchor,
-        anchor + "\n" + BLOG_MARK + "\n" + cards,
-        1,
-    )
+    pos = seg_start
+    for a in ARTICLES:
+        a_start = blog.find('<article class="new-article">', pos)
+        a_end = blog.find("</article>", a_start)
+        if a_start == -1 or a_end == -1 or a["slug"] not in blog[a_start:a_end]:
+            print("FATAL: inserted card for %s not found" % a["slug"],
+                  file=sys.stderr)
+            sys.exit(1)
+        pos = a_end + len("</article>")
+    blog = blog[:seg_start - 1] + blog[pos:]
     with open(BLOG, "w", encoding="utf-8") as fh:
         fh.write(blog)
-    print("FRESH BLOG: %d cards prepended to Новые материалы" % len(ARTICLES))
+    print("FRESH BLOG: insertion reverted (3 cards removed)")
 
 # --- 3) article pages: cap the featured image at 800px, centered ----------
 COVER_OLD = "aspect-ratio:8/5;width:100%;object-fit:cover;"
