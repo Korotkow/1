@@ -1,81 +1,498 @@
-:root{
-  --brand-purple:#503AA8;
-  --brand-yellow:#FFEE58;
-  --ink:#111111;
-  --muted:rgba(17,17,17,.68);
-  --line:rgba(17,17,17,.08);
-  --shadow-soft:0 2px 10px rgba(17,17,17,.06);
-  --shadow-lift:0 14px 34px rgba(80,58,168,.16);
-  --radius:16px;
+/* ============================================================
+   DESIGN REFRESH — ipkorotkov.online
+   Единый стиль для всего сайта в B2B-формате
+   Фирменные цвета: фиолетовый #503AA8, жёлтый #FFEE58
+   ============================================================ */
+
+:root {
+  /* Фирменные цвета */
+  --brand-purple: #503AA8;
+  --brand-purple-dark: #3a2a80;
+  --brand-yellow: #FFEE58;
+  --brand-yellow-dark: #d4c44a;
+  
+  /* Базовые цвета */
+  --ink: #111111;
+  --muted: rgba(17, 17, 17, 0.68);
+  --line: rgba(17, 17, 17, 0.08);
+  --bg: #ffffff;
+  --bg-soft: #f6f7f9;
+  
+  /* Тени */
+  --shadow-soft: 0 2px 10px rgba(17, 17, 17, 0.06);
+  --shadow-lift: 0 14px 34px rgba(80, 58, 168, 0.16);
+  --shadow-button: 0 4px 12px rgba(80, 58, 168, 0.2);
+  
+  /* Радиусы */
+  --radius-sm: 8px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-round: 999px;
+  
+  /* Переходы */
+  --transition-fast: 0.18s ease;
+  --transition: 0.22s ease;
 }
 
-/* 1 · Типографика: иерархия и ритм */
-h1{font-weight:800;letter-spacing:-.02em;line-height:1.1}
-h2{font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-top:1.4em}
-h3{font-weight:600;line-height:1.3}
-p{line-height:1.65;color:var(--muted)}
+/* ============================================================
+   1 · ТИПОГРАФИКА
+   ============================================================ */
 
-/* 2 · Цвета и фоновые акценты секций */
-.kc-section{
-  background:linear-gradient(180deg,rgba(80,58,168,.03),rgba(255,238,88,.05));
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-}
-.kc-eyebrow,.kc-kicker{color:var(--brand-purple)}
-
-/* 3 · Карточки: глубина + hover */
-.kc-card{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow-soft);
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-}
-.kc-card:hover{
-  transform:translateY(-4px);
-  box-shadow:var(--shadow-lift);
-  border-color:rgba(80,58,168,.28);
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  font-family: inherit;
 }
 
-/* 4 · Отступы и сетка */
-.kc-grid{gap:1.5rem}
-.kc-section{padding:2.5rem 1.75rem}
-@media(max-width:600px){
-  .kc-section{padding:1.75rem 1.1rem}
-  .kc-grid{gap:1rem}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-size: clamp(2rem, 4vw, 3rem);
 }
 
-/* 5 · Кнопки: фирменный градиент + стрелка */
-.kc-btn,.wp-block-button__link{
-  background:linear-gradient(135deg,var(--brand-purple),#6a54c4);
-  color:#fff;
-  border:none;
-  border-radius:999px;
-  padding:.75rem 1.5rem;
-  font-weight:600;
-  box-shadow:var(--shadow-soft);
-  transition:transform .18s ease,box-shadow .18s ease;
-  position:relative;
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin-top: 1.4em;
+  font-size: clamp(1.5rem, 3vw, 2rem);
 }
-.kc-btn:hover,.wp-block-button__link:hover{
-  transform:translateY(-2px);
-  box-shadow:var(--shadow-lift);
-}
-.kc-btn::after{content:" →";opacity:.85}
 
-/* Теги-метки в фирменном стиле */
-.kc-tag{
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:#fff;
-  color:var(--ink);
-  font-weight:500;
-  transition:border-color .18s ease,color .18s ease;
+h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
 }
-.kc-tag:hover{border-color:var(--brand-purple);color:var(--brand-purple)}
 
-/* Мягкая адаптация под prefers-reduced-motion */
-@media(prefers-reduced-motion:reduce){
-  .kc-card,.kc-btn,.wp-block-button__link{transition:none}
-  .kc-card:hover,.kc-btn:hover,.wp-block-button__link:hover{transform:none}
+p {
+  line-height: 1.65;
+  color: var(--muted);
 }
+
+a {
+  color: var(--brand-purple);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--brand-purple-dark);
+}
+
+/* ============================================================
+   2 · СЕКЦИИ И ФОНОВЫЕ АКЦЕНТЫ
+   ============================================================ */
+
+.kc-section,
+.wp-block-group {
+  background: linear-gradient(180deg, rgba(80, 58, 168, 0.03), rgba(255, 238, 88, 0.05));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2.5rem 1.75rem;
+}
+
+.kc-eyebrow,
+.kc-kicker {
+  color: var(--brand-purple);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+
+/* ============================================================
+   3 · КАРТОЧКИ
+   ============================================================ */
+
+.kc-card,
+.wp-block-group.has-background {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.kc-card:hover,
+.wp-block-group.has-background:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: rgba(80, 58, 168, 0.28);
+}
+
+/* ============================================================
+   4 · СЕТКА И ОТСТУПЫ
+   ============================================================ */
+
+.kc-grid,
+.wp-block-columns {
+  gap: 1.5rem;
+}
+
+.kc-section {
+  padding: 2.5rem 1.75rem;
+}
+
+@media (max-width: 600px) {
+  .kc-section {
+    padding: 1.75rem 1.1rem;
+  }
+  
+  .kc-grid,
+  .wp-block-columns {
+    gap: 1rem;
+  }
+}
+
+/* ============================================================
+   5 · КНОПКИ
+   ============================================================ */
+
+.kc-btn,
+.wp-block-button__link,
+button,
+input[type="submit"] {
+  background: linear-gradient(135deg, var(--brand-purple), #6a54c4);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-round);
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: var(--shadow-button);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+  cursor: pointer;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.kc-btn:hover,
+.wp-block-button__link:hover,
+button:hover,
+input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  color: #fff;
+}
+
+.kc-btn::after {
+  content: " →";
+  opacity: 0.85;
+}
+
+/* Вторичная кнопка (ghost) */
+.kc-btn.ghost,
+.wp-block-button__link.is-style-outline {
+  background: transparent;
+  color: var(--brand-purple);
+  border: 2px solid var(--brand-purple);
+  box-shadow: none;
+}
+
+.kc-btn.ghost:hover,
+.wp-block-button__link.is-style-outline:hover {
+  background: var(--brand-purple);
+  color: #fff;
+}
+
+/* ============================================================
+   6 · ФОРМЫ И ПОЛЯ ВВОДА
+   ============================================================ */
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="url"],
+textarea,
+select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="url"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--brand-purple);
+  box-shadow: 0 0 0 3px rgba(80, 58, 168, 0.15);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ============================================================
+   7 · ТАБЛИЦЫ И СПИСКИ
+   ============================================================ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+th, td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  background: var(--bg-soft);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+ul, ol {
+  padding-left: 1.5rem;
+  margin: 1rem 0;
+}
+
+li {
+  margin-bottom: 0.5rem;
+  line-height: 1.6;
+}
+
+/* Специальные списки kc-svc-list */
+.kc-svc-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.85em;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.kc-svc-list li {
+  margin: 2px 0;
+  padding-left: 1.2rem;
+  position: relative;
+}
+
+.kc-svc-list li::before {
+  content: "•";
+  color: var(--brand-purple);
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+/* ============================================================
+   8 · ЦИТАТЫ И БЛОКИ КОДА
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--brand-purple);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  background: var(--bg-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-style: italic;
+}
+
+blockquote p {
+  margin: 0;
+  color: var(--ink);
+}
+
+pre, code {
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  padding: 1rem 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  margin: 1.5rem 0;
+}
+
+code {
+  padding: 0.2rem 0.4rem;
+}
+
+/* ============================================================
+   9 · НАВИГАЦИЯ
+   ============================================================ */
+
+.wp-block-navigation {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.wp-block-navigation-item__content {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.wp-block-navigation-item__content:hover {
+  color: var(--brand-purple);
+}
+
+/* Мобильное меню */
+@media (max-width: 782px) {
+  .wp-block-navigation__responsive-container {
+    background: #fff;
+  }
+}
+
+/* ============================================================
+   10 · ПОДВАЛ
+   ============================================================ */
+
+.site-footer {
+  background: var(--bg-soft);
+  border-top: 1px solid var(--line);
+  padding: 2rem 0;
+  margin-top: 3rem;
+}
+
+.site-footer p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.site-footer a {
+  color: var(--brand-purple);
+}
+
+/* ============================================================
+   11 · ТЕГИ И МЕТКИ
+   ============================================================ */
+
+.kc-tag {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-round);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+  display: inline-block;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.kc-tag:hover {
+  border-color: var(--brand-purple);
+  color: var(--brand-purple);
+}
+
+/* ============================================================
+   12 · ИЗОБРАЖЕНИЯ
+   ============================================================ */
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* Обложки карточек */
+.kc-card img,
+.wp-block-group img {
+  width: 100%;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+/* ============================================================
+   13 · АДАПТИВНОСТЬ
+   ============================================================ */
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+  }
+  
+  h2 {
+    font-size: clamp(1.25rem, 4vw, 1.75rem);
+  }
+  
+  .kc-section {
+    padding: 1.5rem 1rem;
+  }
+  
+  .kc-btn,
+  .wp-block-button__link {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   14 · ДОСТУПНОСТЬ
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  
+  .kc-card:hover,
+  .kc-btn:hover,
+  .wp-block-button__link:hover {
+    transform: none;
+  }
+}
+
+/* Фокус для клавиатурной навигации */
+*:focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   15 · УТИЛИТЫ
+   ============================================================ */
+
+.text-center {
+  text-align: center;
+}
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
+
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+
+.hidden {
+  display: none;
+}
+
+/* ============================================================
+   КОНЕЦ ФАЙЛА
+   ============================================================ */
