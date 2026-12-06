@@ -125,11 +125,12 @@ CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
 
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
-    # В таком случае полная строка ins['new'] уже не совпадает с HTML,
-    # хотя все ссылки из этой вставки присутствуют.
-    added = ins['new'][len(ins['old']) - len('</ul>'):-len('</ul>')]
-    markers = [part.split('"', 1)[0] for part in added.split('href="')[1:]]
-    if ins['new'] in c or (markers and all(marker in c for marker in markers)):
+    # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
+    # и для старых пунктов без href (например, «SQL Server для 1С»).
+    old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
+    new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
+    added_hrefs = new_hrefs - old_hrefs
+    if ins['new'] in c or (added_hrefs and all(href in c for href in added_hrefs)):
         print('SKIP catalog insert')
         continue
     if c.count(ins['old']) != 1:
