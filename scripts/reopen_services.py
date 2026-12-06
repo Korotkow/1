@@ -130,9 +130,10 @@ def insert_after_p(path, s, p_marker, insertion):
     return s[:end] + insertion + s[end:]
 
 
-def insert_before_h2(path, s, h2_marker, insertion):
+def insert_before_h2(path, s, h2_marker, insertion, idempotency_marker=None):
     """Insert html before the <h2> containing h2_marker."""
-    if insertion in s:
+    check = idempotency_marker or insertion
+    if check in s:
         STATS["skipped"] += 1
         return s
     i = s.find(h2_marker)
@@ -303,7 +304,10 @@ def patch_uslugi_index(path, s):
         "Моделирование деталей по техническим чертежам",
         '<ul class="kc-svc-list">%s</ul>' % "".join('<li><a href="%s">%s</a></li>' % (a, b) for a, b in D3_SVCS))
     # 3) cards 05-08 before "Как выбрать подходящую задачу"
-    s = insert_before_h2(path, s, "Как выбрать подходящую задачу", NEW_CARDS)
+    s = insert_before_h2(
+        path, s, "Как выбрать подходящую задачу", NEW_CARDS,
+        idempotency_marker="05 · 1С И УЧЁТ",
+    )
     # 4) soften the closing sentence of "Как выбрать подходящую задачу"
     s = replace_inner(path, s, "p",
         "Опишите, что требуется получить, какие исходные материалы уже есть",
