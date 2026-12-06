@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Собирает 5 новых страниц услуг из шаблона и обновляет каталог и sitemap.
+"""Собирает 5 новых страниц услуг из шаблона, вставляет контактный блок
+на все страницы услуг, обновляет каталог и post-sitemap.xml.
+Идемпотентный запуск: всё уже сделанное — SKIP, ничего не падает.
 Запускается из checkout ветки gh-pages (ROOT = текущая рабочая директория)."""
+import glob
 import os
 import sys
 
@@ -17,12 +20,37 @@ SERVICES.update(SERVICES_B)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
+CONTACT_NOTE_LINKED = (
+    '<section class="kc-card"><h2>Заявка</h2>'
+    '<p class="kc-note"><a href="https://ipkorotkov.online/contacts/">Отправить заявку с сайта</a> — форма на странице контактов, либо напишите напрямую:</p>'
+    '<div class="kc-item"><span class="kc-label">Telegram</span>'
+    '<a href="https://t.me/+79641519362" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></div>'
+    '<div class="kc-item"><span class="kc-label">Электронная почта</span>'
+    '<a href="mailto:tochka_rosta24@list.ru">tochka_rosta24@list.ru</a></div>'
+    '<div class="kc-item"><span class="kc-label">MAX</span>'
+    '<a href="https://max.ru/u/f9LHodD0cOLDCVk4BwdKehW1RsW5hzz6v6N22YWoCYZJZyfWY8FRM7XEB7U" target="_blank" rel="noopener noreferrer">Написать в MAX</a></div>'
+    '</section>'
+)
+
+BODY_END_USLUGI = chr(10) + '</div>' + chr(10) + chr(9) + '</div>' + chr(10) + chr(9) + chr(10) + '</main>'
+
 
 def rep(text, old, new, n=None):
     c = text.count(old)
     if n is not None and c != n:
         raise SystemExit('FAIL count: %r -> %d (expected %d)' % (old[:70], c, n))
     return text.replace(old, new)
+
+
+def contact_block(path):
+    """Вставляет контактный блок перед концом body, если его ещё нет."""
+    s = open(path, encoding='utf-8').read()
+    if 'kc-card' in s:
+        return False
+    j = s.rindex(BODY_END_USLUGI)
+    s = s[:j] + CONTACT_NOTE_LINKED + s[j:]
+    open(path, 'w', encoding='utf-8').write(s)
+    return True
 
 
 TPL = os.path.join(ROOT, 'uslugi', 'sozdanie-sajtov', 'tehnicheskaya-seo-nastrojka', 'index.html')
@@ -33,6 +61,10 @@ OLD_PATH_ESC = 'sozdanie-sajtov' + BS + '/' + 'tehnicheskaya-seo-nastrojka'
 
 for slug, sp in SERVICES.items():
     cat, cat_name = sp['cat_slug'], sp['cat_name']
+    out = os.path.join(ROOT, 'uslugi', cat, slug, 'index.html')
+    if os.path.exists(out) and (cat + '/' + slug) in open(out, encoding='utf-8').read():
+        print('SKIP page:', cat + '/' + slug)
+        continue
     s = src
     s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
     s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
@@ -52,31 +84,45 @@ for slug, sp in SERVICES.items():
     i = s.index(start) + len(start)
     j = s.index(end, i)
     s = s[:i] + sp['body'] + s[j:]
-    out_dir = os.path.join(ROOT, 'uslugi', cat, slug)
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as f:
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w', encoding='utf-8') as f:
         f.write(s)
     print('OK page:', cat + '/' + slug)
 
+# Контактный блок на все страницы услуг (включая шаблонную и существующие)
+added = 0
+for p in glob.glob(os.path.join(ROOT, 'uslugi', '*', '*', 'index.html')):
+    if contact_block(p):
+        added += 1
+print('OK contact blocks added:', added)
+
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
+changed = False
 for ins in CATALOG_INSERTS:
+    if ins['new'] in c:
+        print('SKIP catalog insert')
+        continue
     if c.count(ins['old']) != 1:
         raise SystemExit('CATALOG FAIL: %r count=%d' % (ins['old'][:60], c.count(ins['old'])))
     c = c.replace(ins['old'], ins['new'])
-with open(CATALOG, 'w', encoding='utf-8') as f:
-    f.write(c)
+    changed = True
+if changed:
+    with open(CATALOG, 'w', encoding='utf-8') as f:
+        f.write(c)
 print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
-block = ''
-for u in SITEMAP_URLS:
-    if u in sm:
-        raise SystemExit('SITEMAP FAIL: %s already present' % u)
-    block += chr(10) + chr(9) + '<url>' + chr(10) + chr(9) * 2 + '<loc>' + u + '</loc>' + chr(10) + chr(9) * 2 + '<lastmod>' + NEW_DATE + '</lastmod>' + chr(10) + chr(9) + '</url>' + chr(10)
-idx = sm.find('</urlset>')
-sm = sm[:idx] + block + sm[idx:]
-with open(SM, 'w', encoding='utf-8') as f:
-    f.write(sm)
-print('OK sitemap, total urls:', sm.count('<url>'))
+missing = [u for u in SITEMAP_URLS if u not in sm]
+if not missing:
+    print('SKIP sitemap: all URLs present')
+else:
+    block = ''
+    for u in missing:
+        block += chr(10) + chr(9) + '<url>' + chr(10) + chr(9) * 2 + '<loc>' + u + '</loc>' + chr(10) + chr(9) * 2 + '<lastmod>' + NEW_DATE + '</lastmod>' + chr(10) + chr(9) + '</url>' + chr(10)
+    idx = sm.find('</urlset>')
+    sm = sm[:idx] + block + sm[idx:]
+    with open(SM, 'w', encoding='utf-8') as f:
+        f.write(sm)
+    print('OK sitemap: added', len(missing), 'total urls:', sm.count('<url>'))
