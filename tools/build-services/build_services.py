@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Собирает 5 новых страниц услуг из шаблона, вставляет контактный блок
-на все страницы услуг, обновляет каталог и post-sitemap.xml.
+на все страницы услуг, обновляет каталог и post-sitemap.xml, затем собирает
+новую статью блога (tools/blog-posts/build_blog.py).
 Идемпотентный запуск: всё уже сделанное — SKIP, ничего не падает.
 Запускается из checkout ветки gh-pages (ROOT = текущая рабочая директория)."""
 import glob
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,3 +131,18 @@ else:
     with open(SM, 'w', encoding='utf-8') as f:
         f.write(sm)
     print('OK sitemap: added', len(missing), 'total urls:', sm.count('<url>'))
+
+# --- build the new blog post (one-shot) -----------------------------------
+# tools/blog-posts/build_blog.py (in main) assembles the blog article,
+# updates post-sitemap.xml and the Dzen RSS feeds. Idempotent: already
+# built pages/feeds are skipped.
+_r3 = subprocess.run(
+    [sys.executable, os.path.join(HERE, os.pardir, "blog-posts", "build_blog.py"), "."],
+    capture_output=True, text=True,
+)
+print(_r3.stdout)
+if _r3.stderr:
+    print(_r3.stderr)
+if _r3.returncode != 0:
+    print("BUILD BLOG FAILED - aborting so the mirror is not committed broken")
+    sys.exit(1)

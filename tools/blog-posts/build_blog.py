@@ -30,11 +30,6 @@ NEW_AUTHOR_BLOCK = ('<div class="wp-block-group has-small-font-size is-layout-fl
                     'style="margin-bottom:var(--wp--preset--spacing--60)"><p>Автор: Константин '
                     'Коротков</p><p>·</p><p><a href="' + BLOG_CAT_HREF + '">' + BLOG_CAT_TEXT
                     + '</a></p></div>')
-OLD_H1 = '<h1 class="wp-block-post-title">' + OLD_TITLE + '</h1>'
-NEW_H1 = '<h1 class="wp-block-post-title">' + OG_TITLE + '</h1>'
-BODY_START = ('<div class="entry-content alignfull wp-block-post-content has-global-padding '
-              'is-layout-constrained wp-block-post-content-is-layout-constrained">' + chr(10))
-BODY_END = chr(10) + '</div>' + chr(10) + '</div>' + chr(10) + chr(10) + '</main>'
 
 
 def rep(text, old, new, n):
@@ -55,18 +50,20 @@ def build_page():
     if OLD_SLUG in s:
         raise SystemExit('FAIL: old slug left in page')
     s = rep(s, OLD_TITLE + ' | Коротков', TITLE, 1)
-    s = rep(s, OLD_TITLE, OG_TITLE, 2)  # og:title + schema headline
+    s = rep(s, OLD_TITLE, OG_TITLE, 3)  # og:title + schema headline + h1
     s = rep(s, OLD_META_DESC, META_DESC, 2)  # meta description + schema
     s = rep(s, OLD_OG_DESC, OG_DESC, 1)
     s = rep(s, OLD_IMG_ALT, IMG_ALT, 1)
     s = rep(s, OLD_DATE_MOD, DATE_MOD_ISO, 1)
     s = rep(s, OLD_DATE_PUB, DATE_PUB_ISO, 2)
     s = rep(s, OLD_AUTHOR_BLOCK, NEW_AUTHOR_BLOCK, 1)
-    s = rep(s, OLD_H1, NEW_H1, 1)
     body = get_body()
     assert ']]>' not in body
-    i = s.index(BODY_START) + len(BODY_START)
-    j = s.index(BODY_END, i)
+    start = ('<div class="entry-content alignfull wp-block-post-content has-global-padding '
+             'is-layout-constrained wp-block-post-content-is-layout-constrained">' + chr(10))
+    end = chr(10) + '</div>' + chr(10) + '</div>' + chr(10) + chr(10) + '</main>'
+    i = s.index(start) + len(start)
+    j = s.index(end, i)
     s = s[:i] + body + s[j:]
     out_dir = os.path.join(ROOT, 'blog', SLUG)
     os.makedirs(out_dir, exist_ok=True)
