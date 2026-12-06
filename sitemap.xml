@@ -331,6 +331,11 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/1s-avtomatizaciya-ucheta/vygruzka-1c-excel/</loc>
+		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/3d-modelirovanie/</loc>
 		<lastmod>2026-11-27T13:38:26+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -406,8 +411,18 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/ii-avtomatizaciya-dokumenty/</loc>
+		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/ispravlenie-oshibok-python-programmy/</loc>
 		<lastmod>2026-11-28T12:17:47+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/kartochki-tovarov-marketplejsov/</loc>
+		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -458,6 +473,16 @@
 	<url>
 		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/</loc>
 		<lastmod>2026-11-29T13:09:35+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/</loc>
+		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/nastrojka-yandex-metrika/</loc>
+		<lastmod>2026-12-05T23:55:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
