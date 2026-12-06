@@ -23,10 +23,10 @@ TARGETS = {
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
 OG_IMAGE_TAG = f'<meta property="og:image" content="{OG_IMAGE_URL}">'
 OG_URL_RE = re.compile(
-    r'<meta\\s+property=["\\']og:url["\\']\\s+content=["\\'][^"\\']+["\\']\\s*/?>',
+    r"""<meta\s+property=["']og:url["']\s+content=["'][^"']+["']\s*/?>""",
     re.IGNORECASE,
 )
-OG_IMAGE_RE = re.compile(r'<meta\\s+property=["\\']og:image["\\']', re.IGNORECASE)
+OG_IMAGE_RE = re.compile(r"""<meta\s+property=["']og:image["']""", re.IGNORECASE)
 
 
 def process_file(path):
@@ -42,7 +42,7 @@ def process_file(path):
         return "error"
 
     pos = match.end()
-    content = content[:pos] + "\\n    " + OG_IMAGE_TAG + content[pos:]
+    content = content[:pos] + "\n    " + OG_IMAGE_TAG + content[pos:]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(content)
     return "inserted"
