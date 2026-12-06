@@ -57,25 +57,37 @@ def main():
 
     if NEW_URL in content and OLD_URL not in content:
         print("SET_HOME_OG skipped: cover-main.webp already wired")
-        return 0
+    else:
+        replaced = 0
+        for regex, new in (
+            (OG_IMG_RE, OG_IMG_NEW),
+            (OG_IMG_W_RE, OG_IMG_W_NEW),
+            (OG_IMG_H_RE, OG_IMG_H_NEW),
+            (OG_IMG_T_RE, OG_IMG_T_NEW),
+            (TW_IMG_RE, TW_IMG_NEW),
+        ):
+            content, n = regex.subn(new, content)
+            if n != 1:
+                print(f"FATAL: expected exactly 1 match, got {n} for: {new}", file=sys.stderr)
+                return 1
+            replaced += n
 
-    replaced = 0
-    for regex, new in (
-        (OG_IMG_RE, OG_IMG_NEW),
-        (OG_IMG_W_RE, OG_IMG_W_NEW),
-        (OG_IMG_H_RE, OG_IMG_H_NEW),
-        (OG_IMG_T_RE, OG_IMG_T_NEW),
-        (TW_IMG_RE, TW_IMG_NEW),
-    ):
-        content, n = regex.subn(new, content)
-        if n != 1:
-            print(f"FATAL: expected exactly 1 match, got {n} for: {new}", file=sys.stderr)
-            return 1
-        replaced += n
+        with open(HOME, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        print(f"SET_HOME_OG ok: {replaced} meta tags updated")
 
-    with open(HOME, "w", encoding="utf-8") as fh:
-        fh.write(content)
-    print(f"SET_HOME_OG ok: {replaced} meta tags updated")
+    # --- homepage blocks: fresh articles + compact card covers -------------
+    # home_blocks.py inserts the "Свежие статьи" teaser block and shrinks
+    # the four project-card covers to 220px on index.html. Runs from the
+    # gh-pages checkout root; main-repo is still present at this point
+    # (the cleanup step of fix_mirror.py comes later).
+    _hb = os.path.join(ROOT, "main-repo", "scripts", "home_blocks.py")
+    if os.path.isfile(_hb):
+        exec(compile(open(_hb, encoding="utf-8").read(), _hb, "exec"),
+             {"__name__": "__main__"})
+    else:
+        print("HOME BLOCKS: script not found, skipping")
+
     return 0
 
 
