@@ -426,7 +426,7 @@ index_xml = (
     + "".join(
         "\t<sitemap><loc>%s/%s</loc></sitemap>\n" % (BASE, name) for name in SUB_SITEMAPS if os.path.exists(name)
     )
-    + "\t<sitemap><loc>%s/sitemap.xml</loc></sitemap>\\n" % BASE
+    + "\t<sitemap><loc>%s/sitemap.xml</loc></sitemap>\n" % BASE
     + "</sitemapindex>\n"
 )
 open("sitemap_index.xml", "w", encoding="utf-8").write(index_xml)
