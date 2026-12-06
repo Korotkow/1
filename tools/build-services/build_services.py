@@ -125,7 +125,13 @@ changed = False
 CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
 
 for ins in CATALOG_INSERTS:
-    if ins['new'] in c:
+    # Вставка могла быть расширена следующими пунктами каталога.
+    # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
+    # и для старых пунктов без href (например, «SQL Server для 1С»).
+    old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
+    new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
+    added_hrefs = new_hrefs - old_hrefs
+    if ins['new'] in c or (added_hrefs and all(href in c for href in added_hrefs)):
         print('SKIP catalog insert')
         continue
     if c.count(ins['old']) != 1:
