@@ -15,10 +15,14 @@ ROOT = os.getcwd()
 
 from spec1 import SERVICES_A, NEW_DATE
 from spec2 import SERVICES_B, CATALOG_INSERTS, SITEMAP_URLS
+from spec3 import SERVICES_C, CATALOG_INSERTS_C, CATEGORY_PATCHES, SITEMAP_URLS_C, NEW_DATE_C
+
+NEW_DATE = NEW_DATE_C
 
 SERVICES = {}
 SERVICES.update(SERVICES_A)
 SERVICES.update(SERVICES_B)
+SERVICES.update(SERVICES_C)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
@@ -94,6 +98,19 @@ for slug, sp in SERVICES.items():
         f.write(s)
     print('OK page:', cat + '/' + slug)
 
+# Правки страниц категорий: направления становятся ссылками, новые направления в списки
+for patch in CATEGORY_PATCHES:
+    p = os.path.join(ROOT, patch['path'])
+    f = open(p, encoding='utf-8').read()
+    if patch['new'] in f:
+        print('SKIP category patch:', patch['path'])
+        continue
+    if f.count(patch['old']) != 1:
+        raise SystemExit('CATEGORY FAIL: %s %r' % (patch['path'], patch['old'][:60]))
+    f = f.replace(patch['old'], patch['new'])
+    open(p, 'w', encoding='utf-8').write(f)
+    print('OK category patch:', patch['path'])
+
 # Контактный блок на все страницы услуг (включая шаблонную и существующие)
 added = 0
 for p in glob.glob(os.path.join(ROOT, 'uslugi', '*', '*', 'index.html')):
@@ -104,6 +121,8 @@ print('OK contact blocks added:', added)
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
 changed = False
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
+
 for ins in CATALOG_INSERTS:
     if ins['new'] in c:
         print('SKIP catalog insert')
@@ -119,6 +138,8 @@ print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C
+
 missing = [u for u in SITEMAP_URLS if u not in sm]
 if not missing:
     print('SKIP sitemap: all URLs present')
