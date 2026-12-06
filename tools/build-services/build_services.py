@@ -79,9 +79,9 @@ for slug, sp in SERVICES.items():
     s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
     s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
     s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '"', 1)
-    old_item = ('"item":"' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
+    old_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
                 + 'uslugi' + BS + '/' + 'sozdanie-sajtov' + BS + '/' + '"')
-    new_item = ('"item":"' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
+    new_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
                 + 'uslugi' + BS + '/' + cat + BS + '/' + '"')
     s = rep(s, old_item, new_item, 1)
     s = rep(s, '2026-11-24T22:12:52+00:00', NEW_DATE, 1)
@@ -125,13 +125,7 @@ changed = False
 CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
 
 for ins in CATALOG_INSERTS:
-    # Вставка могла быть расширена следующими пунктами каталога.
-    # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
-    # и для старых пунктов без href (например, «SQL Server для 1С»).
-    old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
-    new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
-    added_hrefs = new_hrefs - old_hrefs
-    if ins['new'] in c or (added_hrefs and all(href in c for href in added_hrefs)):
+    if ins['new'] in c:
         print('SKIP catalog insert')
         continue
     if c.count(ins['old']) != 1:
@@ -142,3 +136,35 @@ if changed:
     with open(CATALOG, 'w', encoding='utf-8') as f:
         f.write(c)
 print('OK catalog')
+
+SM = os.path.join(ROOT, 'post-sitemap.xml')
+sm = open(SM, encoding='utf-8').read()
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C
+
+missing = [u for u in SITEMAP_URLS if u not in sm]
+if not missing:
+    print('SKIP sitemap: all URLs present')
+else:
+    block = ''
+    for u in missing:
+        block += chr(10) + chr(9) + '<url>' + chr(10) + chr(9) * 2 + '<loc>' + u + '</loc>' + chr(10) + chr(9) * 2 + '<lastmod>' + NEW_DATE + '</lastmod>' + chr(10) + chr(9) + '</url>' + chr(10)
+    idx = sm.find('</urlset>')
+    sm = sm[:idx] + block + sm[idx:]
+    with open(SM, 'w', encoding='utf-8') as f:
+        f.write(sm)
+    print('OK sitemap: added', len(missing), 'total urls:', sm.count('<url>'))
+
+# --- build the new blog post (one-shot) -----------------------------------
+# tools/blog-posts/build_blog.py (in main) assembles the blog article,
+# updates post-sitemap.xml and the Dzen RSS feeds. Idempotent: already
+# built pages/feeds are skipped.
+_r3 = subprocess.run(
+    [sys.executable, os.path.join(HERE, os.pardir, "blog-posts", "build_blog.py"), "."],
+    capture_output=True, text=True,
+)
+print(_r3.stdout)
+if _r3.stderr:
+    print(_r3.stderr)
+if _r3.returncode != 0:
+    print("BUILD BLOG FAILED - aborting so the mirror is not committed broken")
+    sys.exit(1)
