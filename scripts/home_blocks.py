@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Homepage & blog blocks for fresh articles.
+"""Homepage, blog & article cover blocks.
 
 Runs from the gh-pages checkout root (exec'ed by set_home_og.py, which
 fix_mirror.py runs after the covers step). Idempotent:
@@ -11,6 +11,9 @@ fix_mirror.py runs after the covers step). Idempotent:
 2. blog/index.html — prepends the three latest blog posts to the
    .new-articles-grid inside the "Новые материалы" block, guarded by the
    <!-- fresh-articles-blog --> marker.
+3. blog/<slug>/index.html — caps the featured image inline style
+   (aspect-ratio:8/5;width:100%;object-fit:cover;) at 800px, centered,
+   so the hero cover no longer stretches across the whole viewport.
 
 Exits non-zero when an expected replacement count does not match, so a
 broken page is never committed.
@@ -122,5 +125,40 @@ else:
     with open(BLOG, "w", encoding="utf-8") as fh:
         fh.write(blog)
     print("FRESH BLOG: %d cards prepended to Новые материалы" % len(ARTICLES))
+
+# --- 3) article pages: cap the featured image at 800px, centered ----------
+COVER_OLD = "aspect-ratio:8/5;width:100%;object-fit:cover;"
+COVER_NEW = ("aspect-ratio:8/5;width:100%;max-width:800px;"
+             "object-fit:cover;display:block;margin-inline:auto;")
+COVER_TAG = 'class="attachment-post-thumbnail size-post-thumbnail wp-post-image"'
+
+blog_dir = os.path.join(ROOT, "blog")
+if not os.path.isdir(blog_dir):
+    print("FATAL: blog directory not found: %s" % blog_dir, file=sys.stderr)
+    sys.exit(1)
+
+patched, skipped, alien = 0, 0, 0
+for name in sorted(os.listdir(blog_dir)):
+    page = os.path.join(blog_dir, name, "index.html")
+    if not os.path.isfile(page):
+        continue
+    with open(page, encoding="utf-8") as fh:
+        doc = fh.read()
+    if COVER_NEW in doc:
+        skipped += 1
+        continue
+    if COVER_OLD not in doc or COVER_TAG not in doc:
+        alien += 1
+        continue
+    if doc.count(COVER_OLD) != 1:
+        print("FATAL: expected exactly 1 featured style in %s, got %d"
+              % (page, doc.count(COVER_OLD)), file=sys.stderr)
+        sys.exit(1)
+    doc = doc.replace(COVER_OLD, COVER_NEW, 1)
+    with open(page, "w", encoding="utf-8") as fh:
+        fh.write(doc)
+    patched += 1
+
+print("COVER CAP: %d patched, %d skipped, %d untouched" % (patched, skipped, alien))
 
 print("HOME BLOCKS done")
