@@ -71,6 +71,20 @@ B2B_CSS = (
     '.new-article{transition:box-shadow .2s ease,transform .2s ease}'
     '.new-article:hover{transform:translateY(-2px);'
     'box-shadow:0 2px 4px rgba(15,23,42,.06),0 12px 32px rgba(15,23,42,.08)}'
+    '.ipk-home .btn{background:#1E3A8A!important;color:#fff!important;font-weight:600!important;'
+    'box-shadow:0 1px 2px rgba(15,23,42,.12)}'
+    '.ipk-home .btn:hover{background:#16337A!important}'
+    '.ipk-home .card{border-top:none!important;border:1px solid #E2E8F0!important;border-radius:14px!important;'
+    'padding:22px 20px!important;background:#fff!important;'
+    'box-shadow:0 1px 2px rgba(15,23,42,.05)!important;transition:box-shadow .2s ease,border-color .2s ease}'
+    '.ipk-home .card:hover{border-color:#1E3A8A!important;'
+    'box-shadow:0 12px 32px rgba(15,23,42,.08)!important}'
+    '.ipk-home .step{border-top:none!important;border:1px solid #E2E8F0!important;border-radius:12px!important;'
+    'padding:18px 20px!important;background:#fff!important;'
+    'box-shadow:0 1px 2px rgba(15,23,42,.05)!important;transition:border-color .2s ease}'
+    '.ipk-home .step:hover{border-color:#1E3A8A!important}'
+    '.ipk-home .block,.ipk-home .cta{border-top-color:#E2E8F0!important}'
+    '.ipk-home .kick{color:#1E3A8A!important;font-weight:700!important}'
     '</style>')
 
 
