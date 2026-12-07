@@ -216,3 +216,236 @@ print("Jetpack form tags removed: %d" % jp_tag_removed)
 # Adds a small section to /portfolio/ linking to the open GitHub
 # repositories: the site pipeline, the Python MP3 player, the Unreal game
 # sources, the Wordstat parser and the boiler manual generator.
+# Idempotent: if an older version of the block is already present it is
+# replaced with the current one.
+PORTFOLIO_MARK = "<!-- github-source-code-block -->"
+PORTFOLIO_CODE = (
+    PORTFOLIO_MARK + "\n"
+    '<h2 class="wp-block-heading">Исходный код — GitHub</h2>\n\n'
+    '<p class="wp-block-paragraph">Ключевые проекты открыты в репозиториях '
+    'GitHub — можно посмотреть, как всё устроено изнутри:</p>\n\n'
+    '<ul class="wp-block-list">\n'
+    '<li><a href="https://github.com/Korotkow/1">Korotkow/1</a> — сайт '
+    'ipkorotkov.online и скрипты конвейера на Python (GitHub Actions): '
+    'автоматическая публикация страниц и статей, восстановление услуг, '
+    'обложки и форма заявки.</li>\n'
+    '<li><a href="https://github.com/Korotkow/1/blob/main/mp3_player.py">'
+    'MP3-плеер на Python</a> — десктопный плеер: библиотека треков, '
+    'воспроизведение, сканирование папок.</li>\n'
+    '<li><a href="https://github.com/Korotkow/1/tree/main/Source">'
+    'NetShooter — игра на Unreal Engine</a> — исходники игрового проекта '
+    'в открытом доступе.</li>\n'
+    '<li><a href="https://github.com/Korotkow/Parser">Korotkow/Parser</a> — '
+    'парсер частотности поисковых запросов через Yandex Cloud API: '
+    'лимиты запросов, повторные попытки, выгрузка в CSV и JSON.</li>\n'
+    '<li><a href="https://github.com/Korotkow/oshibkikotla">'
+    'Korotkow/oshibkikotla</a> — генератор справочника «Ошибки газовых '
+    'котлов»: статический сайт собирается скриптом из таблиц данных.</li>\n'
+    '<li>Полный список открытых проектов: '
+    '<a href="https://github.com/Korotkow">github.com/Korotkow</a>.</li>\n'
+    '</ul>\n'
+)
+PORTFOLIO_BLOCK_RE = re.compile(re.escape(PORTFOLIO_MARK) + r".*?</ul>", re.S)
+_p_done = 0
+if os.path.isfile("portfolio/index.html"):
+    with open("portfolio/index.html", encoding="utf-8", errors="replace") as _fh:
+        _ps = _fh.read()
+    if PORTFOLIO_MARK in _ps:
+        _ps = PORTFOLIO_BLOCK_RE.sub(lambda _m: PORTFOLIO_CODE, _ps, count=1)
+        with open("portfolio/index.html", "w", encoding="utf-8") as _fh:
+            _fh.write(_ps)
+        _p_done = 1
+    elif "</main>" in _ps:
+        _ps = _ps.replace("\n</main>", "\n\n" + PORTFOLIO_CODE + "\n</main>", 1)
+        with open("portfolio/index.html", "w", encoding="utf-8") as _fh:
+            _fh.write(_ps)
+        _p_done = 1
+print('Portfolio "source code on GitHub" block updated/added: %d' % _p_done)
+
+# --- posts without services links: add a CTA block -----------------------
+# Anchors each blog post to the matching services page, so readers can go
+# straight from an article to ordering the related work. Skips posts that
+# already reference /uslugi/ inside <main> (idempotent).
+USLUG_SERVICES = [
+    (r"vps|vpn", "servery-vps-vpn", "серверы, VPS и VPN"),
+    (r"sozdanie-sajta|wordpress", "sozdanie-sajtov", "создание сайтов и WordPress"),
+    (r"(?:^|/)1s|sverka|bankovskih", "1s-avtomatizaciya-ucheta", "услуги по 1С"),
+    (r"prilozhenie|google-play", "publikaciya-prilozhenij", "публикация приложений"),
+    (r"pars|monitoring|dannyh|prajs|excel|pochtu|fajlov|marketplejs|zayavok|otchet|skladsk",
+     "parsing-obrabotka-dannyh", "парсинг и обработка данных"),
+]
+USLUG_DEFAULT = ("programmirovanie-avtomatizaciya", "программирование и автоматизация")
+USLUG_VALID = {
+    "1s-avtomatizaciya-ucheta", "3d-modelirovanie", "parsing-obrabotka-dannyh",
+    "programmirovanie-avtomatizaciya", "publikaciya-prilozhenij",
+    "servery-vps-vpn", "sozdanie-sajtov",
+}
+# Old service slugs referenced by scraped posts no longer exist on the live
+# site; redirect them to the closest current services page.
+BROKEN_USLUG_MAP = {
+    "udalyonnoe-upravlenie-bpla": "programmirovanie-avtomatizaciya",
+}
+RE_MAIN_BLOCK = re.compile(r"<main\b.*?</main>", re.S)
+RE_USLUG_REF = re.compile(r"/uslugi/([a-z0-9-]+)/")
+# CTA services block appended by this fixer: matched so a block is never
+# added twice (older runs without the guard stacked several identical
+# blocks in the same post; the dedupe below collapses them back to one).
+RE_CTA_BLOCK = re.compile(
+    r'<section style="margin-top:2rem;padding:1rem 1\.25rem;'
+    r'border:1px solid #cfd8dc;border-radius:12px;">\s*'
+    r'<p style="margin:0;"><strong>Нужна помощь по теме статьи\?</strong>'
+    r'.*?</section>\s*',
+    re.S,
+)
+
+def uslug_match(slug):
+    for pat, uslug_slug, title in USLUG_SERVICES:
+        if re.search(pat, slug):
+            return uslug_slug, title
+    return USLUG_DEFAULT
+
+cta_added = cta_skipped = cta_deduped = 0
+broken_fixed = 0
+if os.path.exists("post-sitemap.xml"):
+    post_urls = [
+        u.strip() for u in re.findall(r"<loc>([^<]+)</loc>", open("post-sitemap.xml", encoding="utf-8").read())
+        if "/wp-content/" not in u and "/blog" not in u
+    ]
+    for u in post_urls:
+        path = urllib.parse.unquote(u[len(BASE):].lstrip("/"))
+        if not os.path.isfile(path):
+            path = path.rstrip("/") + "/index.html"
+            if not os.path.isfile(path):
+                continue
+        slug = path.rsplit("/", 1)[-1].replace("index.html", "").strip("/")
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            s = fh.read()
+        orig_s = s
+        n_broken = 0
+        for old_slug, target in BROKEN_USLUG_MAP.items():
+            n_broken += s.count("/uslugi/%s/" % old_slug)
+            s = s.replace("/uslugi/%s/" % old_slug, "/uslugi/%s/" % target)
+        broken_fixed += n_broken
+        # Collapse repeated CTA blocks stacked by earlier runs into one.
+        cta_blocks = RE_CTA_BLOCK.findall(s)
+        if len(cta_blocks) > 1:
+            s = RE_CTA_BLOCK.sub("", s)
+            _i = s.rfind("</main>")
+            if _i != -1:
+                s = s[:_i] + cta_blocks[0] + s[_i:]
+            else:
+                s = s + cta_blocks[0]
+            cta_deduped += 1
+        m = RE_MAIN_BLOCK.search(s)
+        ref_slugs = set(RE_USLUG_REF.findall(m.group(0))) if m else set()
+        if not m or not (ref_slugs & USLUG_VALID):
+            cta_skipped += 1
+            if s != orig_s:
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(s)
+            continue
+        if cta_blocks:
+            # block already present (possibly deduped above) — never add again
+            cta_skipped += 1
+            if s != orig_s:
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(s)
+            continue
+        uslug_slug, title = uslug_match(slug)
+        cta = (
+            '<section style="margin-top:2rem;padding:1rem 1.25rem;border:1px solid #cfd8dc;border-radius:12px;">'
+            '<p style="margin:0;"><strong>Нужна помощь по теме статьи?</strong> '
+            'Посмотрите услугу <a href="https://ipkorotkov.online/uslugi/%s/">%s</a> — '
+            'или <a href="https://t.me/+79641519362">напишите в Telegram</a>.</p>'
+            "</section>\n"
+        ) % (uslug_slug, title)
+        i = s.rfind("</main>")
+        if i == -1:
+            cta_skipped += 1
+            continue
+        s = s[:i] + cta + s[i:]
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(s)
+        cta_added += 1
+print("Posts CTA services blocks added: %d (skipped: %d, deduped: %d)"
+      % (cta_added, cta_skipped, cta_deduped))
+print("Broken /uslugi/ links redirected: %d" % broken_fixed)
+
+# --- sitemap_index.xml + rebuilt sitemap.xml -----------------------------
+pairs = []
+for name in SUB_SITEMAPS:
+    if not os.path.exists(name):
+        print("WARN: missing sub-sitemap %s" % name)
+        continue
+    with open(name, encoding="utf-8") as fh:
+        txt = fh.read()
+    for loc, lastmod in re.findall(
+        r"<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]*)</lastmod>)?", txt
+    ):
+        pairs.append((loc.strip(), (lastmod or "").strip()))
+
+union = {}
+for loc, lastmod in pairs:
+    if loc in union:
+        if lastmod > union[loc]:
+            union[loc] = lastmod
+    else:
+        union[loc] = lastmod
+
+# make sure portfolio is present in page-sitemap.xml
+if os.path.exists("page-sitemap.xml") and "/portfolio/" not in open("page-sitemap.xml", encoding="utf-8").read():
+    ps = open("page-sitemap.xml", encoding="utf-8").read()
+    ps = ps.replace("</urlset>", "\t<url><loc>%s/portfolio/</loc><lastmod>2026-12-03T04:12:00+00:00</lastmod></url>\n</urlset>" % BASE)
+    open("page-sitemap.xml", "w", encoding="utf-8").write(ps)
+    union[BASE + "/portfolio/"] = "2026-12-03T04:12:00+00:00"
+    print("Added /portfolio/ to page-sitemap.xml")
+
+index_xml = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(
+        "\t<sitemap><loc>%s/%s</loc></sitemap>\n" % (BASE, name) for name in SUB_SITEMAPS if os.path.exists(name)
+    )
+    + "\t<sitemap><loc>%s/sitemap.xml</loc></sitemap>\n" % BASE
+    + "</sitemapindex>\n"
+)
+open("sitemap_index.xml", "w", encoding="utf-8").write(index_xml)
+print("sitemap_index.xml written")
+
+def order_key(loc):
+    return (loc != BASE + "/", loc)
+
+sorted_locs = sorted(union.keys(), key=order_key)
+url_xml = []
+for loc in sorted_locs:
+    lm = union.get(loc) or "2026-12-03T04:12:00+00:00"
+    url_xml.append("\t<url>\n\t\t<loc>%s</loc>\n\t\t<lastmod>%s</lastmod>\n\t\t<changefreq>weekly</changefreq>\n\t</url>\n" % (loc, lm))
+sitemap_xml = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(url_xml)
+    + "</urlset>\n"
+)
+open("sitemap.xml", "w", encoding="utf-8").write(sitemap_xml)
+print("sitemap.xml rewritten: %d urls" % len(sorted_locs))
+
+# --- download missing assets ---------------------------------------------
+for url, rel in DOWNLOADS:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
+        data = urllib.request.urlopen(req, timeout=60).read()
+        os.makedirs(os.path.dirname(rel), exist_ok=True)
+        with open(rel, "wb") as fh:
+            fh.write(data)
+        print("FETCHED %s (%d bytes)" % (rel, len(data)))
+    except Exception as e:  # noqa: BLE001
+        print("FETCH FAIL %s -> %s" % (url, e))
+
+# --- regenerate missing WP image sizes (srcset variants) -----------------
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+    for args in (["pillow"], ["--break-system-packages", "pillow"]):
+        p = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet"] + args,
+                          
