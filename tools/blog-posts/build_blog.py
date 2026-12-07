@@ -243,9 +243,37 @@ def build_blog_card(a):
     print('OK blog card: ' + a['slug'] + ' (cards: %d)' % s.count('<li class="wp-block-post'))
 
 
+def build_home_card(a):
+    """Insert the article into the homepage "Новые материалы" block (idempotent)."""
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.isfile(p):
+        print('SKIP home card: index.html not found')
+        return
+    s = open(p, encoding='utf-8').read()
+    url = BASE + '/blog/' + a['slug'] + '/'
+    if url in s:
+        print('SKIP home card: ' + a['slug'])
+        return
+    anchor = '<div class="new-articles-grid">'
+    c = s.count(anchor)
+    if c != 1:
+        raise SystemExit('FAIL home card: grid count %d' % c)
+    i = s.index(anchor) + len(anchor)
+    img = BASE + '/blog/' + a['slug'] + '/cover.webp'
+    card = ('<article class="new-article"><a href="' + url + '"><img src="' + img
+            + '" alt="Обложка статьи: ' + a['og_title'].replace('"', '') + '" loading="lazy"></a>'
+            '<h3><a href="' + url + '">' + a['og_title'] + '</a></h3><p>' + a['og_desc'] + '</p>'
+            '<a href="' + url + '">Читать статью →</a></article>')
+    s = s[:i] + card + s[i:]
+    open(p, 'w', encoding='utf-8').write(s)
+    print('OK home card: ' + a['slug'])
+
+
 for a in ARTICLES:
     build_page(a)
     build_sitemap(a)
     build_feed(a)
     build_blog_card(a)
+for a in reversed(ARTICLES):
+    build_home_card(a)
 print('BUILD ARTICLES DONE:', len(ARTICLES))
