@@ -448,4 +448,261 @@ except ImportError:
     Image = None
     for args in (["pillow"], ["--break-system-packages", "pillow"]):
         p = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet"] + args,
-                          
+
+                           capture_output=True, text=True)
+        if p.returncode == 0:
+            try:
+                from PIL import Image
+                break
+            except ImportError:
+                continue
+        print("PIP FAIL %s: %s" % (" ".join(args),
+                                    (p.stderr or p.stdout).strip().splitlines()[:2]))
+    if Image is None:
+        a = subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "python3-pil"],
+                           capture_output=True, text=True)
+        print("APT python3-pil rc=%s" % a.returncode)
+        try:
+            from PIL import Image
+        except ImportError:
+            pass
+    if Image is None:
+        print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
+
+UP_RE = re.compile(
+    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\)<]+\.(?:jpe?g|png|webp|gif)",
+    re.I,
+)
+SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
+
+
+def _gen_image(src_p, dst_p, w, h, crop=False):
+    """Resize src to (w, h); Pillow first, ImageMagick fallback."""
+    if Image is not None:
+        try:
+            img = Image.open(src_p)
+            if dst_p.lower().endswith((".jpg", ".jpeg")):
+                img = img.convert("RGB")
+            if crop:
+                sw, sh = img.size
+                tr = w / h
+                if sw / sh > tr:
+                    nw = int(sh * tr)
+                    left = (sw - nw) // 2
+                    img = img.crop((left, 0, left + nw, sh))
+                else:
+                    nh = int(sw / tr)
+                    top = (sh - nh) // 2
+                    img = img.crop((0, top, sw, top + nh))
+            img = img.resize((w, h), Image.LANCZOS)
+            os.makedirs(os.path.dirname(dst_p), exist_ok=True)
+            if dst_p.lower().endswith((".jpg", ".jpeg")):
+                img.save(dst_p, "JPEG", quality=82, optimize=True)
+            elif dst_p.lower().endswith(".png"):
+                img.save(dst_p, "PNG", optimize=True)
+            else:
+                img.save(dst_p)
+            return True
+        except Exception as e:  # noqa: BLE001
+            print("IMG PIL FAIL %s: %s" % (dst_p, e))
+    magick = shutil.which("magick") or shutil.which("convert")
+    if not magick:
+        return False
+    os.makedirs(os.path.dirname(dst_p), exist_ok=True)
+    cmd = [magick, src_p]
+    if crop:
+        cmd += ["-resize", "%dx%d^" % (w, h), "-gravity", "center",
+                "-extent", "%dx%d" % (w, h)]
+    else:
+        cmd += ["-resize", "%dx%d!" % (w, h)]
+    if dst_p.lower().endswith((".jpg", ".jpeg")):
+        cmd += ["-quality", "82"]
+    cmd += [dst_p]
+    try:
+        subprocess.run(cmd, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print("IMG IM FAIL %s: %s" % (dst_p, e))
+        return False
+
+
+up_urls = set()
+for f in html_files:
+    if not os.path.isfile(f):
+        continue
+    with open(f, encoding="utf-8", errors="replace") as fh:
+        up_urls.update(UP_RE.findall(fh.read()))
+
+
+def _img_area(pth):
+    if Image is None:
+        return 0
+    try:
+        with Image.open(pth) as im:
+            return im.width * im.height
+    except Exception:
+        return 0
+
+
+gen_images = skipped_images = 0
+for u in sorted(up_urls):
+    path = urllib.parse.unquote(u.split("ipkorotkov.online/")[1])
+    if os.path.isfile(path):
+        continue
+    m = SIZE_RE.match(path)
+    if not m:
+        print("IMG NO SOURCE %s" % path)
+        skipped_images += 1
+        continue
+    stem, w, h, ext = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+    cands = []
+    if os.path.isfile(stem + "." + ext):
+        cands.append(stem + "." + ext)
+    dirname = os.path.dirname(path)
+    if os.path.isdir(dirname):
+        prefix = os.path.basename(stem) + "-"
+        for f2 in os.listdir(dirname):
+            if f2.startswith(prefix) and f2.endswith("." + ext) and f2 != os.path.basename(path):
+                m2 = SIZE_RE.match(f2)
+                if m2 and (int(m2.group(2)), int(m2.group(3))) != (w, h):
+                    cands.append(os.path.join(dirname, f2))
+    if not cands:
+        print("IMG NO SOURCE %s" % path)
+        skipped_images += 1
+        continue
+    best = max(cands, key=_img_area)
+    if _gen_image(best, path, w, h):
+        gen_images += 1
+    else:
+        skipped_images += 1
+print("Image sizes generated: %d (unresolved: %d)" % (gen_images, skipped_images))
+
+# --- targeted rebuilds for originals whose source file is lost -----------
+# (source path, destination path, width, height) — rebuild og:image files
+# from the closest available version of the same image.
+FALLBACK_REBUILDS = [
+    ("wp-content/uploads/2026/11/browser_1217683-300x300.png",
+     "wp-content/uploads/2026/11/browser_1217683.png", 512, 512),
+    ("wp-content/uploads/2026/11/Разработка-сайтов-на-WordPress.jpg",
+     "wp-content/uploads/2026/11/Иллюстрация-разработки-сайтов-и-WordPress.jpg", 1200, 675),
+]
+for src_p, dst_p, fw, fh_ in FALLBACK_REBUILDS:
+    if os.path.isfile(dst_p) or not os.path.isfile(src_p):
+        continue
+    if _gen_image(src_p, dst_p, fw, fh_, crop=True):
+        print("FALLBACK REBUILD %s" % dst_p)
+    else:
+        print("FALLBACK FAIL %s" % dst_p)
+
+# --- publish covers and images from Yandex Disk ---------------------------
+# main-repo/scripts/covers.json lists entries:
+#   {"public_url": "https://yadi.sk/i/...", "target": "covers/cover.webp"}
+# Each file is downloaded from the public Yandex Disk link (public API, no
+# auth needed) and written into gh-pages; the commit step below picks it up.
+# Adding a new image = upload it to the Disk, append one line to covers.json,
+# run the "Fix static mirror (one-shot)" workflow. No manual GitHub UI work.
+MANIFEST = os.path.join("main-repo", "scripts", "covers.json")
+covers_done = covers_fail = 0
+if os.path.isfile(MANIFEST):
+    try:
+        entries = json.load(open(MANIFEST, encoding="utf-8")).get("covers", [])
+    except Exception as e:  # noqa: BLE001
+        entries = []
+        print("COVERS manifest parse fail: %s" % e)
+    for entry in entries:
+        url, rel = entry.get("public_url"), entry.get("target")
+        if not url or not rel:
+            print("COVERS bad entry: %r" % (entry,))
+            continue
+        try:
+            api = (
+                "https://cloud-api.yandex.net/v1/disk/public/resources/download"
+                "?public_key=" + urllib.parse.quote(url, safe="")
+            )
+            req = urllib.request.Request(api, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
+            href = json.load(urllib.request.urlopen(req, timeout=60))["href"]
+            req2 = urllib.request.Request(href, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
+            data = urllib.request.urlopen(req2, timeout=180).read()
+            if len(data) < 100:
+                raise ValueError("downloaded too small: %d bytes" % len(data))
+            os.makedirs(os.path.dirname(rel) or ".", exist_ok=True)
+            with open(rel, "wb") as fh:
+                fh.write(data)
+            covers_done += 1
+            print("COVER FETCHED %s (%d bytes)" % (rel, len(data)))
+        except Exception as e:  # noqa: BLE001
+            covers_fail += 1
+            print("COVER FETCH FAIL %s -> %s: %s" % (url, rel, e))
+else:
+    print("COVERS manifest not found: %s" % MANIFEST)
+print("Covers published from Yandex Disk: %d (failed: %d)" % (covers_done, covers_fail))
+
+# --- set homepage Open Graph image (cover-main.webp) ----------------------
+# set_home_og.py swaps the legacy 512x512 PNG og:image on index.html for the
+# fresh 1200x1200 covers/cover-main.webp (see covers.json). Runs AFTER the
+# covers step so the file is already in place. Idempotent; aborts the mirror
+# run if the cover or the homepage is missing.
+subprocess.run(
+    [sys.executable, os.path.join("main-repo", "scripts", "set_home_og.py")],
+    check=True,
+)
+
+# --- run the contact-form installer ---------------------------------------
+# install_contact_form.py puts the static FormSubmit form on /contacts/
+# (replacing the dead-Jetpack contacts note), links the note on other pages
+# to the live form and publishes thanks.html. Kept in a separate file so
+# this fixer stays focused on the mirror itself. Runs BEFORE the cleanup
+# below removes the main-repo checkout it is read from.
+try:
+    _installer = os.path.join("main-repo", "scripts", "install_contact_form.py")
+    exec(compile(open(_installer, encoding="utf-8").read(), _installer, "exec"),
+         {"__name__": "__main__"})
+except Exception as e:  # noqa: BLE001
+    print("CONTACT FORM INSTALL FAIL: %s" % e)
+
+# --- portfolio cards for open-source projects ------------------------------
+# portfolio_cards.py adds the NetShooter (Unreal game) and Wordstat parser
+# cards to the "Программы и интерфейсы" section of /portfolio/. The card
+# images are published from the Yandex Disk via covers.json above, so this
+# runs AFTER the covers step. Idempotent, guarded by an HTML comment marker.
+try:
+    _cards = os.path.join("main-repo", "scripts", "portfolio_cards.py")
+    exec(compile(open(_cards, encoding="utf-8").read(), _cards, "exec"),
+         {"__name__": "__main__"})
+except Exception as e:  # noqa: BLE001
+    print("PORTFOLIO CARDS FAIL: %s" % e)
+
+# --- cleanup: keep main-repo checkout out of the pushed tree -------------
+subprocess.run(["rm", "-rf", "main-repo"], check=False)
+subprocess.run(["git", "rm", "-r", "--cached", "main-repo"], check=False,
+               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+print("main-repo cleanup done")
+
+# --- final asset audit ----------------------------------------------------
+missing = set()
+for f in html_files:
+    if not os.path.isfile(f):
+        continue
+    with open(f, encoding="utf-8", errors="replace") as fh:
+        s = fh.read()
+    refs = re.findall(r'(?:src|href)=[\"\']([^\"\']+)[\"\']', s)
+    refs += RE_CSS_URL.findall(s)
+    for u in refs:
+        u = urllib.parse.unquote(u)
+        if not u.startswith(BASE):
+            continue
+        path = u[len(BASE):].split("#")[0].split("?")[0]
+        if not path or path.endswith("/") or path.endswith((".html", ".htm")):
+            continue
+        local = path.lstrip("/")
+        if not (
+            os.path.isfile(local)
+            or os.path.isfile(os.path.join(local, "index.html"))
+        ):
+            missing.add(path)
+
+print("=== REMAINING MISSING LOCAL ASSETS (%d) ===" % len(missing))
+for p in sorted(missing):
+    print("  %s" % p)
+print("done.")
