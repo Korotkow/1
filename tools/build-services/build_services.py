@@ -78,7 +78,7 @@ for slug, sp in SERVICES.items():
     s = src
     s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
     s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
-    s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '", 1)
+    s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '"', 1)
     old_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
                 + 'uslugi' + BS + '/' + 'sozdanie-sajtov' + BS + '/' + '"')
     new_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
