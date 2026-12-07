@@ -67,7 +67,7 @@ PORTFOLIO_LI = (
     '<span class="wp-block-navigation-item__label">Портфолио</span></a></li>' % BASE
 )
 
-RE_DEAD_LINK = re.compile(r"<link\b[^>]*\b(?:wp-json|xmlrpc)[^>]*>\s*", re.I)
+RE_DEAD_LINK = re.compile(r"<link\b[^>]*\b(?:wp-json|xmlrpc)[^>]>\s*", re.I)
 RE_SCRIPT_PLUGIN = re.compile(
     r"<script\b[^>]*\b(?:siteleads|google-site-kit|googlesitekit)[^>]*>.*?</script>\s*", re.I | re.S
 )
@@ -196,6 +196,9 @@ for f in html_files:
     s, n7 = RE_JP_SCRIPT.subn("", s)
     s, n8 = RE_JP_STATS_BARE.subn("", s)
     jp_tag_removed += n6 + n7 + n8
+    if 'ipk-dark-labels' not in s and '</body>' in s:
+        j = s.rfind('</body>')
+        s = s[:j] + DARK_LABELS_CSS + s[j:]
     if s != orig:
         with open(f, "w", encoding="utf-8") as fh:
             fh.write(s)
@@ -601,6 +604,22 @@ for src_p, dst_p, fw, fh_ in FALLBACK_REBUILDS:
 # auth needed) and written into gh-pages; the commit step below picks it up.
 # Adding a new image = upload it to the Disk, append one line to covers.json,
 # run the "Fix static mirror (one-shot)" workflow. No manual GitHub UI work.
+# Kostya 07.12: secondary grey labels (breadcrumbs like "Обо мне / ...",
+# kickers/eyebrows, numbers, card indexes, post dates) -> solid dark #111.
+DARK_LABELS_CSS = (
+    '<style id="ipk-dark-labels">'
+    '.kd-about .ka-kicker,.kd-about .ka-num,.kd-contact .kc-kicker,.kd-contact .kc-label,'
+    'body .wp-block-post-content .kd-about .ka-kicker,'
+    'body .wp-block-post-content .kd-about .ka-num,'
+    'body .wp-block-post-content .kd-contact .kc-kicker,'
+    'body .wp-block-post-content .kd-contact .kc-label,'
+    'body .wp-block-post-content .kb-wrap .kb-kicker,'
+    'body .wp-block-post-content .kx .eyebrow,'
+    'body .wp-block-post-content .kc-price .kc-eyebrow,'
+    'body .wp-block-post-content .pp-github .pp-eyebrow,'
+    'body .wp-block-post-content .kk-shop .eyebrow,'
+    '.home-eyebrow,.card-index,.wp-block-post-date{color:#111!important}'
+    '</style>')
 MANIFEST = os.path.join("main-repo", "scripts", "covers.json")
 covers_done = covers_fail = 0
 if os.path.isfile(MANIFEST):
