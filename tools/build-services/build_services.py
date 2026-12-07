@@ -78,7 +78,7 @@ for slug, sp in SERVICES.items():
     s = src
     s = rep(s, OLD_PATH_PLAIN, cat + '/' + slug, 2)
     s = rep(s, OLD_PATH_ESC, cat + BS + '/' + slug, 5)
-    s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '"', 1)
+    s = rep(s, '"name":"Создание сайтов и WordPress"', '"name":"' + cat_name + '", 1)
     old_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
                 + 'uslugi' + BS + '/' + 'sozdanie-sajtov' + BS + '/' + '"')
     new_item = ('"item":"https:' + BS + '/' + BS + '/' + 'ipkorotkov.online' + BS + '/'
@@ -174,3 +174,16 @@ if _r3.stderr:
 if _r3.returncode != 0:
     print("BUILD BLOG FAILED - aborting so the mirror is not committed broken")
     sys.exit(1)
+
+
+# --- B2B static restyle (extra layer) --------------------------------------
+# tools/blog-posts/b2b_static.py (in main) adds the newer B2B rules layer
+# (<style id="ipk-b2b-x">: buttons, cards, form fields, images) to every
+# content page of the mirror. Runs AFTER build_blog.py so article pages
+# already carry the base overlay. Idempotent.
+try:
+    _b2b_src = os.path.join(HERE, os.pardir, "blog-posts", "b2b_static.py")
+    exec(compile(open(_b2b_src, encoding="utf-8").read(), _b2b_src, "exec"),
+         {"__name__": "__main__", "__file__": _b2b_src})
+except Exception as e:  # noqa: BLE001
+    print("B2B STATIC FAIL: %s" % e)
