@@ -44,6 +44,35 @@ ENTRY_START = ('<div class="entry-content alignfull wp-block-post-content has-gl
 NEXT_BLOCK = '<div class="wp-block-group alignwide is-layout-flow wp-block-group-is-layout-flow"'
 GOOGLEKIT = '<!--[googlesitekit-end-of-content]-->'
 
+# B2B restyle overlay (Kostya 07.12: business style). Palette swap only:
+# yellow/purple accents -> corporate blue, softer cards/buttons/badges.
+B2B_MARK = '<style id="ipk-b2b">'
+B2B_CSS = (
+    '<style id="ipk-b2b">'
+    ':root{--wp--preset--color--accent-1:#3B82F6;'
+    '--wp--preset--color--accent-2:#EEF2F8;'
+    '--wp--preset--color--accent-3:#1E3A8A;'
+    '--wp--preset--color--accent-5:#F7F9FC;}'
+    'h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.15}'
+    'h3,h4,h5,h6{font-weight:700;letter-spacing:-.01em}'
+    '.kc-btn{background:#1E3A8A!important;color:#fff!important;'
+    'border-radius:10px!important;font-weight:600!important;'
+    'box-shadow:0 1px 2px rgba(15,23,42,.12);'
+    'transition:background-color .18s ease,transform .18s ease}'
+    '.kc-btn:hover{background:#16337A!important;transform:translateY(-1px)}'
+    '.kc-card{border-radius:14px!important;box-shadow:0 1px 2px rgba(15,23,42,.05),'
+    '0 10px 30px rgba(15,23,42,.06);transition:box-shadow .2s ease,transform .2s ease}'
+    '.kc-card:hover{transform:translateY(-3px);'
+    'box-shadow:0 2px 4px rgba(15,23,42,.06),0 16px 40px rgba(15,23,42,.10)}'
+    '.kc-tag{background:rgba(30,58,138,.07)!important;color:#1E3A8A!important;'
+    'border-radius:999px!important;padding:.25rem .7rem;font-size:.72rem;font-weight:600}'
+    '.kc-eyebrow{color:#1E3A8A!important}'
+    '.new-articles,.new-article{border-radius:14px}'
+    '.new-article{transition:box-shadow .2s ease,transform .2s ease}'
+    '.new-article:hover{transform:translateY(-2px);'
+    'box-shadow:0 2px 4px rgba(15,23,42,.06),0 12px 32px rgba(15,23,42,.08)}'
+    '</style>')
+
 
 def rep(s, old, new, n):
     c = s.count(old)
@@ -269,6 +298,24 @@ def build_home_card(a):
     print('OK home card: ' + a['slug'])
 
 
+def restyle_home():
+    """Append the B2B overlay stylesheet to the homepage (idempotent)."""
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.isfile(p):
+        print('SKIP b2b: index.html not found')
+        return
+    s = open(p, encoding='utf-8').read()
+    if B2B_MARK in s:
+        print('SKIP b2b: already present')
+        return
+    if s.count('</head>') != 1:
+        raise SystemExit('FAIL b2b: expected exactly 1 </head> on the homepage')
+    i = s.index('</head>')
+    s = s[:i] + B2B_CSS + s[i:]
+    open(p, 'w', encoding='utf-8').write(s)
+    print('OK b2b: overlay inserted into the homepage head')
+
+
 for a in ARTICLES:
     build_page(a)
     build_sitemap(a)
@@ -276,4 +323,5 @@ for a in ARTICLES:
     build_blog_card(a)
 for a in reversed(ARTICLES):
     build_home_card(a)
+restyle_home()
 print('BUILD ARTICLES DONE:', len(ARTICLES))
