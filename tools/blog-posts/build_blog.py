@@ -85,6 +85,16 @@ B2B_CSS = (
     '.ipk-home .step:hover{border-color:#1E3A8A!important}'
     '.ipk-home .block,.ipk-home .cta{border-top-color:#E2E8F0!important}'
     '.ipk-home .kick{color:#1E3A8A!important;font-weight:700!important}'
+    '.site-header{position:sticky;top:0;z-index:90;background:rgba(255,255,255,.92);'
+    'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);'
+    'border-bottom:1px solid #E2E8F0}'
+    '.wp-block-site-title a{font-weight:800;letter-spacing:-.02em;color:#0F172A}'
+    '.wp-block-navigation-item__label{font-weight:600;color:#334155;'
+    'transition:color .18s ease}'
+    '.wp-block-navigation-item__content:hover .wp-block-navigation-item__label{color:#1E3A8A}'
+    '.wp-block-navigation__submenu-container{background:#fff!important;'
+    'border:1px solid #E2E8F0!important;border-radius:12px!important;'
+    'box-shadow:0 10px 30px rgba(15,23,42,.12)!important}'
     '</style>')
 
 # Inline-style fixes: inline attrs override any stylesheet, so patch the markup:
@@ -215,6 +225,8 @@ def build_page(a):
     s = strip_block(s, '<div class="wp-block-comments wp-block-comments-query-loop"', 'comments')
     # prev/next links point to the template article's neighbours — drop too
     s = strip_block(s, NEXT_BLOCK, 'nav wrapper')
+    # B2B restyle for article pages (same overlay as the homepage)
+    s, _ = b2b_patch(s, slug)
 
     try:
         with open(out_path, encoding='utf-8') as f:
@@ -340,6 +352,82 @@ def build_home_card(a):
     print('OK home card: ' + a['slug'])
 
 
+def b2b_patch(s, label):
+    """Apply the full B2B restyle to one page: inline fixes, inline-fix
+    layer before </body>, and the head overlay (refreshed in place if
+    an outdated copy is already present). Returns (s, changed)."""
+    changed = False
+    for old, new in B2B_REPLACES:
+        n = s.count(old)
+        if n:
+            s = s.replace(old, new)
+            changed = True
+            print('B2B[%s]: %d x %r' % (label, n, old[-38:]))
+    if 'ipk-b2b-inline-fix' not in s:
+        j = s.find('</body>')
+        if s.count('</body>') != 1 or j == -1:
+            raise SystemExit('FAIL b2b[%s]: expected exactly 1 </body>' % label)
+        s = s[:j] + B2B_EXTRA_CSS + s[j:]
+        changed = True
+        print('B2B[%s]: inline-fix layer injected' % label)
+    else:
+        print('B2B[%s]: inline-fix layer already present' % label)
+    if B2B_MARK in s:
+        i = s.index(B2B_MARK)
+        j = s.index('</style>', i) + len('</style>')
+        if '.site-header{position:sticky' in s[i:j]:
+            print('SKIP b2b overlay[%s]: up to date' % label)
+        else:
+            s = s[:i] + B2B_CSS + s[j:]
+            changed = True
+            print('OK b2b[%s]: overlay refreshed in place' % label)
+    else:
+        if s.count('</head>') != 1:
+            raise SystemExit('FAIL b2b[%s]: expected exactly 1 </head>' % label)
+        i = s.index('</head>')
+        s = s[:i] + B2B_CSS + s[i:]
+        changed = True
+        print('OK b2b[%s]: overlay inserted into head' % label)
+    return s, changed
+
+
+def fix_home_articles():
+    """Homepage "Новые материалы" clean-up: drop the "Реклама" label,
+    keep only the 4 newest cards (2 rows x 2 columns). Idempotent."""
+    p = os.path.join(ROOT, 'index.html')
+    if not os.path.isfile(p):
+        print('SKIP home cards fix: index.html not found')
+        return
+    s = open(p, encoding='utf-8').read()
+    changed = False
+    label = ('<p class="new-articles-label" style="font-size:12px;color:#6b7280;'
+             'margin:-2px 0 6px;letter-spacing:.04em">Реклама</p>')
+    if label in s:
+        s = s.replace(label, '')
+        changed = True
+        print('OK home: Реклама label removed')
+    else:
+        print('SKIP home: Реклама label not found')
+    gi = s.find('<div class="new-articles-grid">')
+    if gi == -1:
+        raise SystemExit('FAIL: new-articles-grid not found')
+    j = s.index('</section>', gi)
+    seg = s[gi:j]
+    parts = seg.split('<article class="new-article">')
+    cards = parts[1:]
+    if len(cards) > 4:
+        head = parts[0] + ''.join('<article class="new-article">' + c for c in cards[:4])
+        if head.count('<div') - head.count('</div>') != 0:
+            head += '</div>'
+        s = s[:gi] + head + s[j:]
+        changed = True
+        print('OK home: kept 4 of %d article cards' % len(cards))
+    else:
+        print('SKIP home: %d article cards (<=4)' % len(cards))
+    if changed:
+        open(p, 'w', encoding='utf-8').write(s)
+
+
 def restyle_home():
     """B2B restyle pass for the homepage (idempotent)."""
     p = os.path.join(ROOT, 'index.html')
@@ -347,41 +435,23 @@ def restyle_home():
         print('SKIP b2b: index.html not found')
         return
     s = open(p, encoding='utf-8').read()
-    changed = False
-    for old, new in B2B_REPLACES:
-        n = s.count(old)
-        if n:
-            s = s.replace(old, new)
-            changed = True
-            print('B2B: %d x %r -> %r' % (n, old[-38:], new[-38:]))
-    if 'ipk-b2b-inline-fix' not in s:
-        j = s.find('</body>')
-        if s.count('</body>') != 1 or j == -1:
-            raise SystemExit('FAIL b2b: expected exactly 1 </body>')
-        s = s[:j] + B2B_EXTRA_CSS + s[j:]
-        changed = True
-        print('B2B: inline-fix layer injected')
-    else:
-        print('B2B: inline-fix layer already present')
-    if B2B_MARK in s:
-        i = s.index(B2B_MARK)
-        j = s.index('</style>', i) + len('</style>')
-        if '.ipk-home .kick{color:#1E3A8A!important' in s[i:j]:
-            print('SKIP b2b overlay: up to date')
-        else:
-            s = s[:i] + B2B_CSS + s[j:]
-            changed = True
-            print('OK b2b: overlay refreshed in place')
-    else:
-        if s.count('</head>') != 1:
-            raise SystemExit('FAIL b2b: expected exactly 1 </head> on the homepage')
-        i = s.index('</head>')
-        s = s[:i] + B2B_CSS + s[i:]
-        changed = True
-        print('OK b2b: overlay inserted into the homepage head')
+    s, changed = b2b_patch(s, 'home')
     if changed:
         open(p, 'w', encoding='utf-8').write(s)
         print('B2B: homepage restyled')
+
+
+def restyle_file(rel_path, label):
+    """B2B restyle pass for an arbitrary static page (idempotent)."""
+    p = os.path.join(ROOT, rel_path)
+    if not os.path.isfile(p):
+        print('SKIP b2b[%s]: %s not found' % (label, rel_path))
+        return
+    s = open(p, encoding='utf-8').read()
+    s, changed = b2b_patch(s, label)
+    if changed:
+        open(p, 'w', encoding='utf-8').write(s)
+        print('B2B[%s]: restyled' % label)
 
 
 for a in ARTICLES:
@@ -391,5 +461,7 @@ for a in ARTICLES:
     build_blog_card(a)
 for a in reversed(ARTICLES):
     build_home_card(a)
+restyle_file('blog/index.html', 'blog-index')
+fix_home_articles()
 restyle_home()
 print('BUILD ARTICLES DONE:', len(ARTICLES))
