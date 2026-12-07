@@ -448,7 +448,6 @@ except ImportError:
     Image = None
     for args in (["pillow"], ["--break-system-packages", "pillow"]):
         p = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet"] + args,
-
                            capture_output=True, text=True)
         if p.returncode == 0:
             try:
