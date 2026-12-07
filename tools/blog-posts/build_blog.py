@@ -64,6 +64,20 @@ def read_body(name):
         return f.read()
 
 
+def strip_block(s, start_marker, label):
+    """Remove a self-closing WP block (balanced <div>...</div>)."""
+    i = s.find(start_marker)
+    if i == -1:
+        print('SKIP strip: %s (not found)' % label)
+        return s
+    d = 0
+    for m in re.finditer(r'<div\b[^>]*>|</div>', s[i:]):
+        d += 1 if m.group(0).startswith('<div') else -1
+        if d == 0:
+            return s[:i] + s[i + m.end():]
+    raise SystemExit('FAIL: closing div not found for %s' % label)
+
+
 def build_page(a):
     slug = a['slug']
     out_path = os.path.join(ROOT, 'blog', slug, 'index.html')
@@ -125,6 +139,11 @@ def build_page(a):
     if old_chunk.count('<div') - old_chunk.count('</div>') != 0:
         raise SystemExit('FAIL template div balance')
     s = s[:i_start] + ENTRY_START + body + tail + s[i_next:]
+
+    # static mirror has no comment handler: drop the WP comment form block
+    s = strip_block(s, '<div class="wp-block-comments wp-block-comments-query-loop"', 'comments')
+    # prev/next links point to the template article's neighbours — drop too
+    s = strip_block(s, NEXT_BLOCK, 'nav wrapper')
 
     try:
         with open(out_path, encoding='utf-8') as f:
