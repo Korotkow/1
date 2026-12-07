@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Builds blog articles from the ARTICLES manifest (tools/blog-posts/articles.py).
+"""Builds blog articles in the native WP look of ipkorotkov.online.
 
-Each manifest entry has its own spec fields and body file
-(body_<slug>.html in this directory). The page is assembled from the
-blog template (ROOT/blog_template.html or the live article page),
-post-sitemap.xml gets a <url> entry and feed/dzen.xml + feed/dzen get
-an RSS item. A wp-block-post card is inserted at the top of /blog/.
-Idempotent: already-built pages, sitemap entries, feed items and cards
-are skipped. Runs from the gh-pages checkout root (ROOT = cwd).
+The page template is the live WP article (drone checklist post): the
+script fetches it and applies per-article replacements (slug, titles,
+meta, cover, dates, category terms), then swaps the article body.
+Idempotent: a page already in the target state is not rewritten, and
+sitemap/feed/blog-card additions are skipped when already present.
+Runs from the gh-pages checkout root (ROOT = cwd).
 """
 import os
+import re
 import sys
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -19,88 +20,124 @@ ROOT = os.getcwd()
 from articles import ARTICLES
 
 BASE = 'https://ipkorotkov.online'
+TPL_URL = BASE + '/zashchita-upravleniya-dronom-ot-perekhvata/'
 
-# Article used as the page template (replaced field by field).
-OLD_SLUG = 'avtomatizaciya-otchetov-excel-python'
-OLD_TITLE = 'Автоматизация отчётов и Excel на Python: как перестать считать руками'
-OLD_META_DESC = ('Ручные отчёты в Excel съедают часы каждую неделю. Рассказываю, какие задачи '
-                 'берёт на себя скрипт на Python, как он работает и что нужно, чтобы запустить '
-                 'автоматизацию.')
-OLD_OG_DESC = ('Ручные отчёты в Excel съедают часы каждую неделю. Какие задачи берёт на себя '
-               'скрипт на Python и что нужно, чтобы запустить автоматизацию.')
-OLD_IMG_ALT = 'Автоматизация отчётов: таблица, шестерёнка автоматизации и график'
-OLD_DATE_MOD = '2026-12-05T00:00:00+00:00'
-OLD_DATE_PUB = '2026-12-05T03:00:00+03:00'
-OLD_AUTHOR_BLOCK = ('<div class="wp-block-group has-small-font-size is-layout-flex" '
-                    'style="margin-bottom:var(--wp--preset--spacing--60)"><p>Автор: Константин '
-                    'Коротков</p><p>·</p><p><a href="https://ipkorotkov.online/uslugi/programmirov'
-                    'anie-avtomatizaciya/">Программирование и автоматизация</a></p></div>')
+# Template article fields that get replaced per article.
+OLD_SLUG = 'zashchita-upravleniya-dronom-ot-perekhvata'
+OLD_TITLE_FULL = 'Как защитить управление дроном от перехвата: чек-лист из 10 пунктов'
+OLD_TITLE_SHORT = 'Как защитить управление дроном от перехвата: чек-лист'
+OLD_META_DESC = ('Чек-лист защиты удалённого управления БПЛА: VPN, подпись пакетов MAVLink, '
+                 'ключи, роли, исходящие соединения, журналы и пентест.')
+OLD_IMG_ALT = 'Дрон в свете цифрового щита — защита управления от перехвата'
+OLD_IMG_URL = 'https://ipkorotkov.online/wp-content/uploads/2026/11/cover-drone-security.webp'
+OLD_IMG_ESC = r'https:\/\/ipkorotkov.online\/wp-content\/uploads\/2026\/11\/cover-drone-security.webp'
+OLD_PUB = '2026-11-27T20:59:46+00:00'
+OLD_MOD = '2026-11-30T13:29:44+00:00'
+OLD_CAT_LINK = ('<a href="https://ipkorotkov.online/category/drony-i-bpla/" rel="tag">Дроны '
+                'и БПЛА</a><span class="wp-block-post-terms__separator">, </span>')
+OLD_CARD_LINE = ('<a href="https://ipkorotkov.online/zashchita-upravleniya-dronom-ot-'
+                 'perekhvata/"><time datetime="2026-11-27T20:59:46+00:00">27 ноября, 2026'
+                 '</time></a>')
 
-OLD_EXCERPT = ('Ручные отчёты в Excel съедают часы каждую неделю. Какие задачи берёт на себя '
-               'скрипт на Python и что нужно, чтобы запустить автоматизацию.')
+ENTRY_START = ('<div class="entry-content alignfull wp-block-post-content has-global-padding '
+               'is-layout-constrained wp-block-post-content-is-layout-constrained">')
+NEXT_BLOCK = '<div class="wp-block-group alignwide is-layout-flow wp-block-group-is-layout-flow"'
+GOOGLEKIT = '<!--[googlesitekit-end-of-content]-->'
 
-OLD_CARD_ALT = 'Обложка статьи об автоматизации малого бизнеса'
 
-
-def rep(text, old, new, n):
-    c = text.count(old)
+def rep(s, old, new, n):
+    c = s.count(old)
     if c != n:
-        raise SystemExit('FAIL count: %r -> %d (expected %d)' % (old[:60], c, n))
-    return text.replace(old, new)
+        raise SystemExit('FAIL count: %r -> %d (expected %d)' % (old[:70], c, n))
+    return s.replace(old, new)
+
+
+def fetch_template():
+    req = urllib.request.Request(TPL_URL,
+                                 headers={'User-Agent': 'Mozilla/5.0 (mirror-builder)'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode('utf-8', 'ignore')
 
 
 def read_body(name):
-    path = os.path.join(HERE, name)
-    with open(path, encoding='utf-8') as f:
-        b = f.read()
-    assert ']]>' not in b, 'CDATA break in body %s' % name
-    return b
-
-
-def new_author_block(cat_href, cat_text):
-    return ('<div class="wp-block-group has-small-font-size is-layout-flex" '
-            'style="margin-bottom:var(--wp--preset--spacing--60)"><p>Автор: Константин '
-            'Коротков</p><p>·</p><p><a href="' + cat_href + '">' + cat_text
-            + '</a></p></div>')
+    with open(os.path.join(HERE, name), encoding='utf-8') as f:
+        return f.read()
 
 
 def build_page(a):
-    slug, url = a['slug'], BASE + '/blog/' + a['slug'] + '/'
-    out_dir = os.path.join(ROOT, 'blog', slug)
-    out_path = os.path.join(out_dir, 'index.html')
-    if os.path.isfile(out_path):
-        print('SKIP page: blog/' + slug + ' (already present)')
-        return
-    tpl_path = os.path.join(ROOT, 'blog_template.html')
-    if not os.path.isfile(tpl_path):
-        tpl_path = os.path.join(ROOT, 'blog', OLD_SLUG, 'index.html')
-    if not os.path.isfile(tpl_path):
-        raise SystemExit('FAIL: blog template not found (template or live article)')
-    s = open(tpl_path, encoding='utf-8').read()
-    s = s.replace(OLD_SLUG, slug)
-    if OLD_SLUG in s:
-        raise SystemExit('FAIL: old slug left in page %s' % slug)
+    slug = a['slug']
+    out_path = os.path.join(ROOT, 'blog', slug, 'index.html')
+    cover = BASE + '/blog/' + slug + '/cover.webp'
     og_title = a['og_title']
     title = og_title + ' | Коротков'
-    s = rep(s, OLD_TITLE + ' | Коротков', title, 1)
-    s = rep(s, OLD_TITLE, og_title, 3)  # og:title + schema headline + h1
-    s = rep(s, OLD_META_DESC, a['meta_desc'], 2)  # meta description + schema
-    s = rep(s, OLD_OG_DESC, a['og_desc'], 1)
-    s = rep(s, OLD_IMG_ALT, a['img_alt'], 1)
-    s = rep(s, OLD_DATE_MOD, a['date_mod_iso'], 1)
-    s = rep(s, OLD_DATE_PUB, a['date_pub_iso'], 2)
-    s = rep(s, OLD_AUTHOR_BLOCK, new_author_block(a['cat_href'], a['cat_text']), 1)
+    s = fetch_template()
+
+    # structural fixes (identical for every article)
+    s = rep(s, 'postid-4577', '', 1)
+    s = rep(s, OLD_CAT_LINK, '', 1)
+    srcset_old = (r'srcset="' + OLD_IMG_URL + ' 1280w, https://ipkorotkov.online/wp-content/'
+                  'uploads/2026/11/cover-drone-security-300x180.webp 300w, https://'
+                  'ipkorotkov.online/wp-content/uploads/2026/11/cover-drone-security-'
+                  '1024x614.webp 1024w, https://ipkorotkov.online/wp-content/uploads/2026/'
+                  '11/cover-drone-security-768x461.webp 768w" sizes="(max-width: 1280px) '
+                  '100vw, 1280px"')
+    s = rep(s, srcset_old, 'srcset="' + cover + ' 1200w" sizes="(max-width: 1200px) 100vw, 1200px"', 1)
+    s = rep(s, 'content="1280"', 'content="1200"', 1)
+    s = rep(s, 'content="768"', 'content="750"', 1)
+    s = rep(s, 'width="1280"', 'width="1200"', 1)
+    s = rep(s, 'height="768"', 'height="750"', 1)
+    s = rep(s, '"width":1280,"height":768', '"width":1200,"height":750', 1)
+    s = rep(s, OLD_IMG_URL, cover, 2)
+    s = rep(s, OLD_IMG_ESC, r'https:\/\/ipkorotkov.online\/blog\/' + slug + r'\/cover.webp', 4)
+    # own card in the "Больше записей" list: our slug and publication date
+    s = rep(s, OLD_CARD_LINE, '<a href="https://ipkorotkov.online/blog/' + slug + '/"><time datetime="'
+            + a['date_pub_iso'] + '">' + a['date_pub_ru'] + '</time></a>', 1)
+    s = rep(s, '"articleSection":["Дроны и БПЛА","ИТ"]', '"articleSection":["ИТ"]', 1)
+    s = rep(s, OLD_SLUG, 'blog/' + slug, 18)
+    # titles: full variant first (the short one is its prefix)
+    s = rep(s, OLD_TITLE_FULL, og_title, 5)
+    s = rep(s, '<meta property="og:title" content="' + OLD_TITLE_SHORT + '" />',
+            '<meta property="og:title" content="' + og_title + '" />', 1)
+    s = rep(s, '<title>' + OLD_TITLE_SHORT + '</title>', '<title>' + title + '</title>', 1)
+    s = rep(s, '"name":"' + OLD_TITLE_SHORT + '"', '"name":"' + og_title + '"', 1)
+    # meta description / og:description
+    s = rep(s, '<meta property="og:description" content="' + OLD_META_DESC + '" />',
+            '<meta property="og:description" content="' + a['og_desc'] + '" />', 1)
+    s = rep(s, OLD_META_DESC, a['meta_desc'], 2)
+    # dates
+    s = rep(s, OLD_PUB, a['date_pub_iso'], 3)
+    s = rep(s, OLD_MOD, a['date_mod_iso'], 3)
+    # featured image alt (body) + schema caption
+    s = rep(s, OLD_IMG_ALT, a['img_alt'], 2)
+    # article body
+    i_start = s.index(ENTRY_START)
+    i_next = s.index(NEXT_BLOCK, i_start)
+    old_chunk = s[i_start:i_next]
+    i_goog = old_chunk.index(GOOGLEKIT)
+    tail = old_chunk[i_goog - 3:]
     body = read_body(a['body_file'])
-    start = ('<div class="entry-content alignfull wp-block-post-content has-global-padding '
-             'is-layout-constrained wp-block-post-content-is-layout-constrained">' + chr(10))
-    end = chr(10) + '</div>' + chr(10) + '</div>' + chr(10) + chr(10) + '</main>'
-    i = s.index(start) + len(start)
-    j = s.index(end, i)
-    s = s[:i] + body + s[j:]
-    os.makedirs(out_dir, exist_ok=True)
+    if ']]>' in body:
+        raise SystemExit('FAIL CDATA in body: %s' % a['body_file'])
+    if body.startswith(ENTRY_START):
+        body = body[len(ENTRY_START):]
+    if body.count('<div') - body.count('</div>') != 0:
+        raise SystemExit('FAIL body div balance: %s' % a['body_file'])
+    if old_chunk.count('<div') - old_chunk.count('</div>') != 0:
+        raise SystemExit('FAIL template div balance')
+    s = s[:i_start] + ENTRY_START + body + tail + s[i_next:]
+
+    try:
+        with open(out_path, encoding='utf-8') as f:
+            cur = f.read()
+    except FileNotFoundError:
+        cur = None
+    if cur == s:
+        print('SKIP page: blog/' + slug + ' (up to date)')
+        return
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(s)
-    print('OK page: blog/' + slug)
+    print('OK page: blog/' + slug + ' (%d chars)' % len(s))
 
 
 def build_sitemap(a):
@@ -143,8 +180,6 @@ def build_feed(a):
         if idx == -1:
             raise SystemExit('FAIL feed anchor in ' + fname)
         s = s[:idx + len(anchor)] + item + s[idx + len(anchor):]
-        # update lastBuildDate (single occurrence)
-        import re
         m = re.search(r'<lastBuildDate>[^<]+</lastBuildDate>', s)
         if not m:
             raise SystemExit('FAIL: lastBuildDate not found in ' + fname)
@@ -164,7 +199,6 @@ def build_blog_card(a):
     if url in s:
         print('SKIP blog card: ' + a['slug'] + ' (already present)')
         return
-    import re
     proto_start = s.find('<li class="wp-block-post')
     if proto_start == -1:
         raise SystemExit('FAIL: no wp-block-post card found in blog/index.html')
