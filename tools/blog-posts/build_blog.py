@@ -392,8 +392,9 @@ def b2b_patch(s, label):
 
 
 def fix_home_articles():
-    """Homepage "Новые материалы" clean-up: drop the "Реклама" label,
-    keep only the 4 newest cards (2 rows x 2 columns). Idempotent."""
+    """Homepage "Новые материалы" clean-up: drop the "Реклама" label and
+    show ALL article cards (one card per published article, so the block
+    mirrors the services catalog count). Idempotent."""
     p = os.path.join(ROOT, 'index.html')
     if not os.path.isfile(p):
         print('SKIP home cards fix: index.html not found')
@@ -416,12 +417,12 @@ def fix_home_articles():
     parts = seg.split('<article class="new-article">')
     cards = parts[1:]
     if len(cards) > 4:
-        head = parts[0] + ''.join('<article class="new-article">' + c for c in cards[:4])
+        head = parts[0] + ''.join('<article class="new-article">' + c for c in cards)
         if head.count('<div') - head.count('</div>') != 0:
             head += '</div>'
         s = s[:gi] + head + s[j:]
         changed = True
-        print('OK home: kept 4 of %d article cards' % len(cards))
+        print('OK home: kept all %d article cards (articles == services)' % len(cards))
     else:
         print('SKIP home: %d article cards (<=4)' % len(cards))
     if changed:
