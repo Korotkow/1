@@ -67,7 +67,7 @@ PORTFOLIO_LI = (
     '<span class="wp-block-navigation-item__label">Портфолио</span></a></li>' % BASE
 )
 
-RE_DEAD_LINK = re.compile(r"<link\b[^>]*\b(?:wp-json|xmlrpc)[^>]>\s*", re.I)
+RE_DEAD_LINK = re.compile(r"<link\b[^>]*\b(?:wp-json|xmlrpc)[^>]*>\s*", re.I)
 RE_SCRIPT_PLUGIN = re.compile(
     r"<script\b[^>]*\b(?:siteleads|google-site-kit|googlesitekit)[^>]*>.*?</script>\s*", re.I | re.S
 )
@@ -472,7 +472,7 @@ except ImportError:
         print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
 
 UP_RE = re.compile(
-    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\)<]+\.(?:jpe?g|png|webp|gif)",
+    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\\)<]+\.(?:jpe?g|png|webp|gif)",
     re.I,
 )
 SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
