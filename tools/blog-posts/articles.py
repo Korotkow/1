@@ -116,4 +116,21 @@ ARTICLES = [
         'cat_text': 'Программирование и автоматизация',
         'body_file': 'body_avtomatizaciya_otchetov_excel_python.html',
     },
+    {
+        'slug': 'vps-dlya-biznesa-kak-vybrat',
+        'og_title': 'VPS для бизнеса: как выбрать сервер и не переплатить',
+        'meta_desc': ('Как выбрать VPS для бизнеса: когда обычного хостинга мало, какие характеристики '
+                      'важны (CPU, RAM, SSD, локация), сколько стоит и что настроить сразу после покупки.'),
+        'og_desc': ('Когда сайту и сервисам нужен VPS: ресурсы, локация, цена, безопасность. '
+                    'Практичный разбор выбора без переплаты.'),
+        'img_alt': 'VPS для бизнеса: серверные стойки и выбор конфигурации',
+        'date_pub_iso': '2026-12-07T19:00:00+03:00',
+        'date_mod_iso': '2026-12-07T16:00:00+00:00',
+        'date_pub_rss': 'Sun, 07 Dec 2026 19:00:00 +0300',
+        'date_mod_rss': 'Sun, 07 Dec 2026 19:00:00 +0300',
+        'date_pub_ru': '7 декабря, 2026',
+        'cat_href': BASE + '/uslugi/servery-vps-vpn/',
+        'cat_text': 'Серверы, VPS и VPN',
+        'body_file': 'body_vps_dlya_biznesa_kak_vybrat.html',
+    },
 ]
