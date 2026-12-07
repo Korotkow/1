@@ -311,7 +311,7 @@ def build_blog_card(a):
         raise SystemExit('FAIL: prototype url left in card %s' % a['slug'])
     s = s[:proto_start] + card + s[proto_start:]
     open(p, 'w', encoding='utf-8').write(s)
-    print('OK blog card: ' + a['slug'] + ' (cards: %d)' % s.count('<li class="wp-block-post"))
+    print('OK blog card: ' + a['slug'] + ' (cards: %d)' % s.count('<li class="wp-block-post'))
 
 
 def build_home_card(a):
@@ -364,7 +364,14 @@ def restyle_home():
     else:
         print('B2B: inline-fix layer already present')
     if B2B_MARK in s:
-        print('SKIP b2b overlay: already present')
+        i = s.index(B2B_MARK)
+        j = s.index('</style>', i) + len('</style>')
+        if '.ipk-home .kick{color:#1E3A8A!important' in s[i:j]:
+            print('SKIP b2b overlay: up to date')
+        else:
+            s = s[:i] + B2B_CSS + s[j:]
+            changed = True
+            print('OK b2b: overlay refreshed in place')
     else:
         if s.count('</head>') != 1:
             raise SystemExit('FAIL b2b: expected exactly 1 </head> on the homepage')
