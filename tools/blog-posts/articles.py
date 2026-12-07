@@ -2,10 +2,10 @@
 """Manifest of blog articles to build (tools/blog-posts/build_blog.py).
 
 Each entry: slug, og_title, meta_desc, og_desc, img_alt, publication
-dates (ISO for the page/sitemap, RFC for RSS), category link for the
-author block, and the body file name (body_<slug>.html in this dir).
-Already-built articles stay in the list for idempotent reruns; new
-articles are appended.
+dates (ISO for the page/sitemap/card, RFC for RSS), category link for
+the author block, and the body file name (body_<slug>.html in this
+dir). Already-built articles stay in the list for idempotent reruns;
+new articles are appended.
 """
 
 BASE = 'https://ipkorotkov.online'
@@ -23,6 +23,7 @@ ARTICLES = [
         'date_mod_iso': '2026-12-07T01:00:00+00:00',
         'date_pub_rss': 'Mon, 07 Dec 2026 04:00:00 +0300',
         'date_mod_rss': 'Mon, 07 Dec 2026 13:00:00 +0300',
+        'date_pub_ru': '7 декабря, 2026',
         'cat_href': BASE + '/uslugi/sozdanie-sajtov/',
         'cat_text': 'Создание и продвижение сайтов',
         'body_file': 'body_prodvizhenie_sajta_v_top_yandeksa.html',
@@ -39,6 +40,7 @@ ARTICLES = [
         'date_mod_iso': '2026-12-07T01:00:00+00:00',
         'date_pub_rss': 'Mon, 07 Dec 2026 07:00:00 +0300',
         'date_mod_rss': 'Mon, 07 Dec 2026 13:00:00 +0300',
+        'date_pub_ru': '7 декабря, 2026',
         'cat_href': BASE + '/uslugi/sozdanie-sajtov/',
         'cat_text': 'Создание и продвижение сайтов',
         'body_file': 'body_nastrojka_celej_v_yandeks_metriki.html',
@@ -55,6 +57,7 @@ ARTICLES = [
         'date_mod_iso': '2026-12-07T01:00:00+00:00',
         'date_pub_rss': 'Mon, 07 Dec 2026 10:00:00 +0300',
         'date_mod_rss': 'Mon, 07 Dec 2026 13:00:00 +0300',
+        'date_pub_ru': '7 декабря, 2026',
         'cat_href': BASE + '/uslugi/1s-avtomatizaciya-ucheta/',
         'cat_text': '1С и автоматизация учёта',
         'body_file': 'body_vygruzka_dannyh_iz_1c.html',
@@ -71,8 +74,46 @@ ARTICLES = [
         'date_mod_iso': '2026-12-07T01:00:00+00:00',
         'date_pub_rss': 'Mon, 07 Dec 2026 13:00:00 +0300',
         'date_mod_rss': 'Mon, 07 Dec 2026 13:00:00 +0300',
+        'date_pub_ru': '7 декабря, 2026',
         'cat_href': BASE + '/uslugi/sozdanie-sajtov/',
         'cat_text': 'Создание и продвижение сайтов',
         'body_file': 'body_sajt_dlya_malogo_biznesa_skolko_stoit.html',
+    },
+    {
+        'slug': 'avtomatizaciya-malogo-biznesa-2026',
+        'og_title': 'Автоматизация малого бизнеса в 2026: пять задач, которые стоит отдать скриптам',
+        'meta_desc': ('Что реально автоматизировать малому бизнесу в 2026: выгрузка из 1С в Excel, '
+                      'документы с нейросетями, цели в Яндекс Метрике, настройка Директа, карточки '
+                      'маркетплейсов. Без накруток и обещаний топов.'),
+        'og_desc': ('Выгрузка из 1С в Excel, документы с нейросетями, цели в Метрике, Директ и '
+                    'карточки маркетплейсов: что стоит автоматизировать и как это работает на '
+                    'практике.'),
+        'img_alt': 'Автоматизация малого бизнеса: таблица, граф нейросети и шестерёнки',
+        'date_pub_iso': '2026-12-06T04:00:00+03:00',
+        'date_mod_iso': '2026-12-06T01:00:00+00:00',
+        'date_pub_rss': 'Sun, 06 Dec 2026 04:00:00 +0300',
+        'date_mod_rss': 'Sun, 06 Dec 2026 07:00:00 +0300',
+        'date_pub_ru': '6 декабря, 2026',
+        'cat_href': BASE + '/uslugi/programmirovaniye-avtomatizaciya/',
+        'cat_text': 'Программирование и автоматизация',
+        'body_file': 'body_avtomatizaciya_malogo_biznesa_2026.html',
+    },
+    {
+        'slug': 'avtomatizaciya-otchetov-excel-python',
+        'og_title': 'Автоматизация отчётов и Excel на Python: как перестать считать руками',
+        'meta_desc': ('Ручные отчёты в Excel съедают часы каждую неделю. Рассказываю, какие задачи '
+                      'берёт на себя скрипт на Python, как он работает и что нужно, чтобы запустить '
+                      'автоматизацию.'),
+        'og_desc': ('Ручные отчёты в Excel съедают часы каждую неделю. Какие задачи берёт на себя '
+                    'скрипт на Python и что нужно, чтобы запустить автоматизацию.'),
+        'img_alt': 'Автоматизация отчётов: таблица, шестерёнка автоматизации и график',
+        'date_pub_iso': '2026-12-05T03:00:00+03:00',
+        'date_mod_iso': '2026-12-05T00:00:00+00:00',
+        'date_pub_rss': 'Sat, 05 Dec 2026 03:00:00 +0300',
+        'date_mod_rss': 'Sat, 05 Dec 2026 06:00:00 +0300',
+        'date_pub_ru': '5 декабря, 2026',
+        'cat_href': BASE + '/uslugi/programmirovaniye-avtomatizaciya/',
+        'cat_text': 'Программирование и автоматизация',
+        'body_file': 'body_avtomatizaciya_otchetov_excel_python.html',
     },
 ]
