@@ -87,6 +87,34 @@ B2B_CSS = (
     '.ipk-home .kick{color:#1E3A8A!important;font-weight:700!important}'
     '</style>')
 
+# Inline-style fixes: inline attrs override any stylesheet, so patch the markup:
+# direction cards (border-left 3px), case images (220px), badges, CTA buttons,
+# CTA panel — softer radii; yellow/violet badge fills -> unified blue tints.
+B2B_REPLACES = [
+    ('border-radius:4px;background:#fff;', 'border-radius:14px;background:#fff;'),
+    ('margin:0 0 1.25rem;border-radius:4px;', 'margin:0 0 1.25rem;border-radius:12px;'),
+    ('padding:.25rem .75rem;border-radius:4px;font-size:.75rem;',
+     'padding:.25rem .75rem;border-radius:8px;font-size:.75rem;'),
+    ('text-decoration:none;border-radius:4px;font-size:.9rem;font-weight:500;',
+     'text-decoration:none;border-radius:12px;font-size:.95rem;font-weight:600;'),
+    ('border:1px solid rgba(17,17,17,.06);border-radius:8px;',
+     'border:1px solid rgba(17,17,17,.06);border-radius:16px;'),
+    ('background:var(--wp--preset--color--contrast);color:var(--wp--preset--color--base);text-decoration:none;border-radius:12px;font-size:.95rem;font-weight:600;',
+     'background:#1E3A8A;color:#fff;text-decoration:none;border-radius:12px;font-size:.95rem;font-weight:600;'),
+    ('rgba(255,238,88,.2)', 'rgba(59,130,246,.1)'),
+    ('rgba(80,58,168,.08)', 'rgba(30,58,138,.08)'),
+]
+
+B2B_EXTRA_CSS = (
+    '<style id="ipk-b2b-inline-fix">'
+    '[style*="border-left:3px"]{border-radius:14px!important;'
+    'box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.06);'
+    'transition:box-shadow .2s ease,transform .2s ease}'
+    '[style*="border-left:3px"]:hover{transform:translateY(-2px);'
+    'box-shadow:0 2px 4px rgba(15,23,42,.06),0 12px 32px rgba(15,23,42,.08)}'
+    '[style*="padding:.6rem 1.2rem"]{border-radius:12px!important}'
+    '</style>')
+
 
 def rep(s, old, new, n):
     c = s.count(old)
@@ -283,7 +311,7 @@ def build_blog_card(a):
         raise SystemExit('FAIL: prototype url left in card %s' % a['slug'])
     s = s[:proto_start] + card + s[proto_start:]
     open(p, 'w', encoding='utf-8').write(s)
-    print('OK blog card: ' + a['slug'] + ' (cards: %d)' % s.count('<li class="wp-block-post'))
+    print('OK blog card: ' + a['slug'] + ' (cards: %d)' % s.count('<li class="wp-block-post"))
 
 
 def build_home_card(a):
@@ -313,21 +341,40 @@ def build_home_card(a):
 
 
 def restyle_home():
-    """Append the B2B overlay stylesheet to the homepage (idempotent)."""
+    """B2B restyle pass for the homepage (idempotent)."""
     p = os.path.join(ROOT, 'index.html')
     if not os.path.isfile(p):
         print('SKIP b2b: index.html not found')
         return
     s = open(p, encoding='utf-8').read()
+    changed = False
+    for old, new in B2B_REPLACES:
+        n = s.count(old)
+        if n:
+            s = s.replace(old, new)
+            changed = True
+            print('B2B: %d x %r -> %r' % (n, old[-38:], new[-38:]))
+    if 'ipk-b2b-inline-fix' not in s:
+        j = s.find('</body>')
+        if s.count('</body>') != 1 or j == -1:
+            raise SystemExit('FAIL b2b: expected exactly 1 </body>')
+        s = s[:j] + B2B_EXTRA_CSS + s[j:]
+        changed = True
+        print('B2B: inline-fix layer injected')
+    else:
+        print('B2B: inline-fix layer already present')
     if B2B_MARK in s:
-        print('SKIP b2b: already present')
-        return
-    if s.count('</head>') != 1:
-        raise SystemExit('FAIL b2b: expected exactly 1 </head> on the homepage')
-    i = s.index('</head>')
-    s = s[:i] + B2B_CSS + s[i:]
-    open(p, 'w', encoding='utf-8').write(s)
-    print('OK b2b: overlay inserted into the homepage head')
+        print('SKIP b2b overlay: already present')
+    else:
+        if s.count('</head>') != 1:
+            raise SystemExit('FAIL b2b: expected exactly 1 </head> on the homepage')
+        i = s.index('</head>')
+        s = s[:i] + B2B_CSS + s[i:]
+        changed = True
+        print('OK b2b: overlay inserted into the homepage head')
+    if changed:
+        open(p, 'w', encoding='utf-8').write(s)
+        print('B2B: homepage restyled')
 
 
 for a in ARTICLES:
