@@ -696,6 +696,22 @@ try:
 except Exception as e:  # noqa: BLE001
     print("PORTFOLIO CARDS FAIL: %s" % e)
 
+# --- publish Alisa AI blog post (invoke publish_alisa_post.py on the gh-pages checkout) ---
+try:
+    _pub = os.path.join("main-repo", "scripts", "publish_alisa_post.py")
+    if os.path.isfile(_pub):
+        import subprocess as _sp
+        _r = _sp.run([sys.executable, _pub, "."], capture_output=True, text=True)
+        print("[publish] RC:", _r.returncode)
+        if _r.stdout:
+            print(_r.stdout[-3000:])
+        if _r.stderr:
+            print("STDERR:", _r.stderr[-3000:])
+    else:
+        print("[publish] script missing, skip")
+except Exception as _exc:
+    print("[publish] ALISA POST FAIL:", repr(_exc))
+
 # --- cleanup: keep main-repo checkout out of the pushed tree -------------
 subprocess.run(["rm", "-rf", "main-repo"], check=False)
 subprocess.run(["git", "rm", "-r", "--cached", "main-repo"], check=False,
