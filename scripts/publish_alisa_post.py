@@ -19,6 +19,8 @@ PUBDATE_RSS = 'Tue, 08 Dec 2026 10:00:00 +0300'
 VIDEO_URL = 'https://dzen.ru/video/watch/6b179eba317bf514a1b2b0ae'
 OLD_SLUG = 'vps-dlya-biznesa-kak-vybrat'
 from cover_alisa_b64_c1 import COVER_B64_C1
+from cover_alisa_b64_c2 import COVER_B64_C2
+from cover_alisa_b64_c3 import COVER_B64_C3
 from cover_alisa_b64_c4 import COVER_B64_C4
 COVER_B64 = COVER_B64_C1 + COVER_B64_C2 + COVER_B64_C3 + COVER_B64_C4
 
