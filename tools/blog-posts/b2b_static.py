@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""B2B restyle pass 2: extra-rules layer for all content pages.
+"""B2B restyle pass 2+3: extra-rules layer for all content pages.
 
 Runs from tools/build-services/build_services.py AFTER build_blog.py, so
 article pages already carry the base B2B overlay. Adds a separate
 <style id="ipk-b2b-x"> layer with the newer rules (blue buttons, card
-shadows/borders, form fields, images, eyebrow paragraphs) to every page
+shadows/borders, form fields, images, eyebrow paragraphs) plus the mobile
+fix (slim paddings under 600px, left-aligned burger menu) to every page
 of the mirror. Idempotent: an up-to-date layer is skipped.
 """
 import glob
@@ -18,7 +19,7 @@ ROOT = os.getcwd()
 from build_blog import restyle_file  # noqa: E402  (executed as a script)
 
 B2B_X_MARK = '<style id="ipk-b2b-x">'
-B2B_X_UPDATE = '.wp-block-button__link{background:#1E3A8A!important'
+B2B_X_UPDATE = '/*ipk-mobfix*/'
 B2B_X_CSS = (
     B2B_X_MARK +
     '.wp-block-button__link{background:#1E3A8A!important;color:#fff!important;'
@@ -40,6 +41,25 @@ B2B_X_CSS = (
     '.cf-heading{font-weight:800;letter-spacing:-.02em}'
     '.wp-block-image img{border-radius:12px;'
     'box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.08)}'
+    '@media(max-width:781px){'
+    '.is-menu-open .wp-block-navigation__responsive-container-content,'
+    '.is-menu-open .wp-block-navigation__container,'
+    '.is-menu-open .wp-block-page-list,'
+    '.is-menu-open .wp-block-navigation-item,'
+    '.is-menu-open .wp-block-navigation__submenu-container{align-items:flex-start!important;justify-content:flex-start!important}'
+    '.is-menu-open .wp-block-navigation-item__content{display:block;width:100%}}'
+    '/*ipk-mobfix*/'
+    '@media(max-width:600px){'
+    'body main.wp-block-group{padding-left:14px!important;padding-right:14px!important}'
+    'body main .wp-block-group.alignfull.has-global-padding{padding-left:14px!important;padding-right:14px!important;margin-left:-14px!important;margin-right:-14px!important}'
+    'body main .entry-content.has-global-padding{margin-left:0!important;margin-right:0!important;padding-left:14px!important;padding-right:14px!important}'
+    'body .ipk-home{padding-left:14px!important;padding-right:14px!important}'
+    'body .kc-section{padding-left:14px!important;padding-right:14px!important}'
+    'body .kc-card{padding-left:14px!important;padding-right:14px!important}}'
+    '@media(max-width:380px){'
+    'body .kc-section{padding-left:10px!important;padding-right:10px!important}'
+    'body .kc-card{padding-left:10px!important;padding-right:10px!important}'
+    'body .kc-kicker{letter-spacing:.04em}}'
     '</style>')
 
 
