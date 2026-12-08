@@ -18,5 +18,220 @@ MODIFIED = '2026-12-08T07:00:00+00:00'
 PUBDATE_RSS = 'Tue, 08 Dec 2026 10:00:00 +0300'
 VIDEO_URL = 'https://dzen.ru/video/watch/6b179eba317bf514a1b2b0ae'
 OLD_SLUG = 'vps-dlya-biznesa-kak-vybrat'
+from cover_alisa_b64_p1 import COVER_B64_P1
+from cover_alisa_b64_p2 import COVER_B64_P2
+COVER_B64 = COVER_B64_P1 + COVER_B64_P2
 
-COVER_B64 = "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
+CONTENT_HTML = '<p>Малому бизнесу не нужен отдельный отдел для рутины: ответить на письмо, поправить текст на сайте, свести таблицу, найти документ, напомнить о встрече. Задачи мелкие, а времени на них уходит много — либо это время тратит сам владелец, либо дорого оплачиваемый сотрудник.</p>\n<p>Я — программист Константин Коротков — проверил на практике, как с этой рутиной справляется Алиса AI для бизнеса: ИИ-ассистент Яндекса, который работает не как обычный чат-бот, а как помощник с доступом к рабочим инструментам. В этой статье — что он умеет, где его возможности заканчиваются и сколько это стоит.</p>\n<h2 class="wp-block-heading">Чем Алиса AI для бизнеса отличается от обычной нейросети</h2>\n<p>Обычная нейросеть отвечает текстом: спросил — получил ответ — дальше сам копируешь, переносишь и делаешь. Это удобно, но работу она не снимает, а лишь ускоряет подготовку.</p>\n<p>Алиса AI для бизнеса устроена иначе. Она работает в контексте вашей организации: подключены Почта, Календарь, Диск, Трекер и Вики, есть система плагинов и режим «Действуй!», в котором ассистент выполняет задачу сам, а не объясняет, как вы бы её сделали. Плюс базы знаний — справочные документы организации, по которым ассистент отвечает без риска придумать лишнего.</p>\n<p>На практике это значит: ассистент видит ваши письма, задачи и файлы и может действовать по ним, а не только отвечать на вопросы.</p>\n<h2 class="wp-block-heading">Что Алиса умеет делать с сайтом</h2>\n<p>На собственном сайте я прогнал типовые задачи, которые обычно просят сделать фрилансеру или которые владелец тащит на себе:</p>\n<ul>\n<li>переписать и упростить тексты страниц, убрать канцелярит;</li>\n<li>подготовить описания услуг и статьи под поисковые запросы;</li>\n<li>разобрать документы и таблицы, вытащить нужные данные;</li>\n<li>собрать тексты для писем, объявлений и соцсетей.</li>\n</ul>\n<p>Всё это делается обычной командой в чате. Устанавливать что-то на сайт не нужно: ассистент работает с материалами, которые вы ему даёте, — текстами, файлами, ссылками.</p>\n<p>Живой пример — в видео: показываю работу с сайтом напрямую: <a href="https://dzen.ru/video/watch/6b179eba317bf514a1b2b0ae" target="_blank" rel="noopener">ролик на Дзене</a>.</p>\n<h2 class="wp-block-heading">Интеграции, которые делают ассистента полезным</h2>\n<p>Самая сильная сторона тарифа — не сами ответы, а связка с рабочими сервисами:</p>\n<ul>\n<li><strong>Почта</strong> — разбор входящих, черновики ответов;</li>\n<li><strong>Календарь</strong> — встречи, напоминания, поиск свободного времени;</li>\n<li><strong>Диск</strong> — работа с документами и файлами;</li>\n<li><strong>Трекер</strong> — задачи и статусы;</li>\n<li><strong>Вики</strong> — внутренняя база знаний, регламенты и инструкции;</li>\n<li><strong>плагины</strong> — расширения под конкретные сервисы;</li>\n<li><strong>базы знаний</strong> — свои документы, на которые ассистент опирается в ответах.</li>\n</ul>\n<p>Для владельца бизнеса это выглядит так: вместо десяти вкладок и переключений — один чат, куда можно принести задачу и получить готовый результат.</p>\n<h2 class="wp-block-heading">Чего ждать не стоит</h2>\n<p>Честный блок, без которого такие статьи обычно страдают:</p>\n<ul>\n<li>Алиса не заменит разработчика, если нужно менять структуру сайта, верстать новые страницы или править код. Сложные и нестандартные задачи по-прежнему остаются на человеке.</li>\n<li>Как с любой нейросетью: факты в готовых текстах проверяйте перед публикацией. ИИ умеет уверенно ошибаться.</li>\n<li>Результат зависит от того, как поставлена задача. Точная формулировка — половина успеха.</li>\n</ul>\n<p>Зато рутину — переписать, поискать, свести, напомнить, подготовить — ассистент снимает почти полностью.</p>\n<h2 class="wp-block-heading">Сколько стоит</h2>\n<p>Тариф «Алиса AI для бизнеса» — 1199 ₽ в месяц за сотрудника, подключать можно до 250 человек. Для сравнения: даже частичный найм на те же задачи обходится кратно дороже, и подписка окупается за дни, а не за месяцы.</p>\n<h2 class="wp-block-heading">Бонус: партнёрская программа Яндекс 360</h2>\n<p>У Яндекса есть партнёрская программа по Яндекс 360 для бизнеса: за приведённую организацию платят 20% от всех её платежей за первый год. Программа подключается в Яндекс Дистрибуции. Если вы консультант, бухгалтер или работаете с малым бизнесом — это готовый источник дохода на ваших же клиентах.</p>\n<h2 class="wp-block-heading">Где я и чем помогу</h2>\n<p>Я делаю сайты, которые удобно поддерживать: быстрый код без конструкторов, SEO-структура под поисковые запросы, автопубликации и интеграции. Помогу и настроить работу так, чтобы рутина занимала минимум времени — от парсинга данных до чат-ботов и автоматизации.</p>\n<p>Пишите через <a href="/contacts/">форму контактов</a> на сайте ipkorotkov.online.</p>\n'
+
+
+def rd(p):
+    with open(os.path.join(ROOT, p), encoding="utf-8") as f:
+        return f.read()
+
+def wr(p, s):
+    path = os.path.join(ROOT, p)
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(s)
+
+def sub1(s, old, new, label):
+    n = s.count(old)
+    if n != 1:
+        raise AssertionError("anchor %r found %d times (expected 1)" % (label, n))
+    return s.replace(old, new, 1)
+
+def exists(p):
+    return os.path.isfile(os.path.join(ROOT, p))
+
+OLD_TITLE = "VPS для бизнеса: как выбрать сервер и не переплатить"
+OLD_META_DESC = "Как выбрать VPS для бизнеса: когда обычного хостинга мало, какие характеристики важны (CPU, RAM, SSD, локация), сколько стоит и что настроить сразу после покупки."
+OLD_OG_DESC = "Когда сайту и сервисам нужен VPS: ресурсы, локация, цена, безопасность. Практичный разбор выбора без переплаты."
+OLD_PUBLISHED = "2026-12-07T19:00:00+03:00"
+OLD_MODIFIED = "2026-12-07T16:00:00+00:00"
+OLD_IMG_ALT = "VPS для бизнеса: серверные стойки и выбор конфигурации"
+OLD_FEED_LINK = ('<link rel="alternate" type="application/rss+xml" title="Услуги программиста &raquo; Лента комментариев к &laquo;VPS для бизнеса: как выбрать сервер и не переплатить&raquo;" href="https://ipkorotkov.online/blog/vps-dlya-biznesa-kak-vybrat/feed/" />')
+NEW_FEED_LINK = ('<link rel="alternate" type="application/rss+xml" title="Услуги программиста &raquo; Лента комментариев к &laquo;Алиса AI для бизнеса: как ИИ-ассистент берёт на себя работу с сайтом и рутиной&raquo;" href="https://ipkorotkov.online/blog/alisa-ai-dlya-biznesa/feed/" />')
+BASE = "https://ipkorotkov.online"
+
+# 1. build post page from the VPS template
+page = rd(os.path.join("blog", OLD_SLUG, "index.html"))
+CSTART = '<div class="entry-content alignfull wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">'
+if page.count(CSTART) != 1:
+    raise SystemExit("entry-content anchor not unique")
+i = page.index(CSTART) + len(CSTART)
+j = page.index("<!--[googlesitekit-end-of-content]-->", i)
+page = page[:i] + "\n" + CONTENT_HTML + "\n\n" + page[j:]
+
+# rebuild "Больше записей" (VPS first, drop the oldest)
+LI_RE = re.compile(r'<li class="wp-block-post post-\d+ post type-post[^"]*">.*?</li>', re.S)
+UL_START = '<ul class="alignfull wp-block-post-template'
+if page.count(UL_START) != 1:
+    raise SystemExit("query list anchor not unique")
+ul_s = page.index(UL_START)
+ul_e = page.index("</ul>", ul_s) + len("</ul>")
+lis = LI_RE.findall(page[ul_s:ul_e])
+if len(lis) != 4:
+    raise SystemExit("expected 4 posts in query list, got %d" % len(lis))
+by_slug = {}
+for li in lis:
+    for slug in ("vps-dlya-biznesa-kak-vybrat", "kartochki-tovarov-dlya-marketpleysov", "chto-oformit-pered-poletami-drona"):
+        if slug in li:
+            by_slug[slug] = li
+if len(by_slug) != 3:
+    raise SystemExit("query list items not recognised: %s" % sorted(by_slug))
+new_ul = (UL_START + by_slug["vps-dlya-biznesa-kak-vybrat"] + by_slug["kartochki-tovarov-dlya-marketpleysov"]
+          + by_slug["chto-oformit-pered-poletami-drona"] + "</ul>")
+page = page[:ul_s] + new_ul + page[ul_e:]
+
+# 2. head replacements
+NEW_FULL = BASE + "/blog/" + SLUG + "/"
+OLD_FULL = BASE + "/blog/" + OLD_SLUG + "/"
+page = sub1(page, '<title>' + OLD_TITLE + ' | Коротков</title>', '<title>' + TITLE + ' | Коротков</title>', "title")
+page = sub1(page, 'content="' + OLD_META_DESC + '"', 'content="' + META_DESC + '"', "meta description")
+page = sub1(page, '<link rel="canonical" href="' + OLD_FULL + '" />', '<link rel="canonical" href="' + NEW_FULL + '" />', "canonical")
+page = sub1(page, 'og:title" content="' + OLD_TITLE + '"', 'og:title" content="' + OG_TITLE + '"', "og:title")
+page = sub1(page, 'og:description" content="' + OLD_OG_DESC + '"', 'og:description" content="' + OG_DESC + '"', "og:description")
+page = sub1(page, 'og:url" content="' + OLD_FULL + '"', 'og:url" content="' + NEW_FULL + '"', "og:url")
+page = sub1(page, 'article:published_time" content="' + OLD_PUBLISHED + '"', 'article:published_time" content="' + PUBLISHED + '"', "published_time")
+page = sub1(page, 'article:modified_time" content="' + OLD_MODIFIED + '"', 'article:modified_time" content="' + MODIFIED + '"', "modified_time")
+page = sub1(page, 'og:image" content="' + OLD_FULL + 'cover.webp"', 'og:image" content="' + NEW_FULL + 'cover.webp"', "og:image")
+page = sub1(page, 'og:image:height" content="750"', 'og:image:height" content="675"', "og:image:height")
+page = sub1(page, OLD_FEED_LINK, NEW_FEED_LINK, "feed comment link")
+page = sub1(page, "<link rel='dns-prefetch' href='//www.googletagmanager.com' />", '', "dns-prefetch googletagmanager")
+page = sub1(page, '<img width="1200" height="750" src="' + OLD_FULL + 'cover.webp"',
+            '<img width="1200" height="675" src="' + NEW_FULL + 'cover.webp"', "featured img")
+page = sub1(page, 'srcset="' + OLD_FULL + 'cover.webp 1200w"', 'srcset="' + NEW_FULL + 'cover.webp 1200w"', "srcset")
+page = sub1(page, 'alt="' + OLD_IMG_ALT + '"', 'alt="Обложка статьи: ' + TITLE + '"', "featured alt")
+page = sub1(page, 'aspect-ratio:3/2;', 'aspect-ratio:16/9;', "featured aspect-ratio")
+page = sub1(page, '<h1 class="wp-block-post-title">' + OLD_TITLE + '</h1>', '<h1 class="wp-block-post-title">' + TITLE + '</h1>', "h1")
+
+# 3. schema graph
+SCHEMA_S = '<script type="application/ld+json" class="yoast-schema-graph">'
+a = page.index(SCHEMA_S) + len(SCHEMA_S)
+b = page.index('</script>', a)
+ORG_ID = BASE + "/#organization"
+ORG = {"@type": "Organization", "@id": ORG_ID, "name": "Программист", "url": BASE + "/",
+       "logo": {"@type": "ImageObject", "inLanguage": "ru-RU", "@id": BASE + "/#/schema/logo/image/",
+                "url": BASE + "/wp-content/uploads/2026/11/browser_1217683.png",
+                "contentUrl": BASE + "/wp-content/uploads/2026/11/browser_1217683.png",
+                "width": 512, "height": 512, "caption": "Программист"},
+       "image": {"@id": BASE + "/#/schema/logo/image/"}}
+GRAV = "https://secure.gravatar.com/avatar/634521e6b14bd70f8a821bc8c1eef82ab3fd9a5a811ccc3bfb4da8eeb1691636?s=96&amp;d=mm&amp;r=g"
+PERSON = {"@type": "Person", "@id": BASE + "/#/schema/person/7a68f3285a7a140ff2f615a3a275892e",
+          "name": "admin", "image": {"@type": "ImageObject", "inLanguage": "ru-RU", "@id": GRAV, "url": GRAV, "contentUrl": GRAV, "caption": "admin"},
+          "sameAs": ["https://ipkorotkov.online"], "url": BASE + "/author/admin/"}
+WEBSITE = {"@type": "WebSite", "@id": BASE + "/#website", "url": BASE + "/", "name": "Услуги программиста", "description": "",
+           "publisher": {"@id": ORG_ID},
+           "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": BASE + "/?s={search_term_string}"},
+                               "query-input": {"@type": "PropertyValueSpecification", "valueRequired": True, "valueName": "search_term_string"}},
+           "inLanguage": "ru-RU"}
+POST_URL = NEW_FULL
+IMG_OBJ = {"@type": "ImageObject", "inLanguage": "ru-RU", "@id": POST_URL + "#primaryimage",
+           "url": NEW_FULL + "cover.webp", "contentUrl": NEW_FULL + "cover.webp",
+           "width": 1200, "height": 675, "caption": "Обложка статьи: " + OG_TITLE}
+ARTICLE = {"@type": "Article", "@id": POST_URL + "#article", "isPartOf": {"@id": POST_URL},
+           "author": {"name": "admin", "@id": BASE + "/#/schema/person/7a68f3285a7a140ff2f615a3a275892e"},
+           "headline": TITLE, "datePublished": PUBLISHED, "dateModified": MODIFIED,
+           "mainEntityOfPage": {"@id": POST_URL}, "wordCount": 595, "commentCount": 0,
+           "publisher": {"@id": ORG_ID}, "image": {"@id": POST_URL + "#primaryimage"},
+           "thumbnailUrl": NEW_FULL + "cover.webp", "articleSection": ["ИТ"], "inLanguage": "ru-RU",
+           "potentialAction": [{"@type": "CommentAction", "name": "Comment", "target": POST_URL + "#respond"}]}
+WEBPAGE = {"@type": "WebPage", "@id": POST_URL, "url": POST_URL, "name": TITLE,
+           "isPartOf": {"@id": BASE + "/#website"},
+           "primaryImageOfPage": {"@id": POST_URL + "#primaryimage"}, "image": {"@id": POST_URL + "#primaryimage"},
+           "thumbnailUrl": NEW_FULL + "cover.webp", "datePublished": PUBLISHED, "dateModified": MODIFIED,
+           "description": META_DESC, "breadcrumb": {"@id": POST_URL + "#breadcrumb"}, "inLanguage": "ru-RU",
+           "potentialAction": [{"@type": "ReadAction", "target": [POST_URL]}]}
+BREADCRUMB = {"@type": "BreadcrumbList", "@id": POST_URL + "#breadcrumb",
+              "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная страница", "item": BASE + "/"},
+                                  {"@type": "ListItem", "position": 2, "name": "Обновления", "item": BASE + "/blog/"},
+                                  {"@type": "ListItem", "position": 3, "name": TITLE}]}
+schema = json.dumps({"@context": "https://schema.org", "@graph": [ARTICLE, WEBPAGE, IMG_OBJ, BREADCRUMB, WEBSITE, ORG, PERSON]},
+                    ensure_ascii=False, separators=(",", ":"))
+page = page[:a] + schema + page[b:]
+
+# 4. cover
+if not exists(os.path.join("blog", SLUG, "cover.webp")):
+    os.makedirs(os.path.join(ROOT, "blog", SLUG), exist_ok=True)
+    with open(os.path.join(ROOT, "blog", SLUG, "cover.webp"), "wb") as f:
+        f.write(base64.b64decode(COVER_B64))
+    print("cover written")
+
+wr(os.path.join("blog", SLUG, "index.html"), page)
+print("post page written: %d chars" % len(page))
+
+# 5. blog/index.html card
+CARD_URL = NEW_FULL
+card = ('\n<li class="wp-block-post post type-post status-publish format-standard has-post-thumbnail">\n'
+        '\t\t\t\n\t\t\t<div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-bf39160e '
+        'wp-block-group-is-layout-constrained" style="border-color:#e5eaf0;border-width:1px;border-radius:16px;padding-top:0;'
+        'padding-right:0;padding-bottom:var(--wp--preset--spacing--40);padding-left:0">\n'
+        '\t\t\t\t<figure class="wp-block-post-featured-image"><a href="' + CARD_URL + '" target="_self" >'
+        '<img width="1200" height="675" src="' + CARD_URL + 'cover.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" '
+        'alt="Обложка статьи: ' + TITLE + '" style="border-top-left-radius:16px;border-top-right-radius:16px;'
+        'border-bottom-left-radius:0px;border-bottom-right-radius:0px;aspect-ratio:16/9;width:100%;object-fit:cover;" '
+        'decoding="async" loading="lazy" /></a></figure>\n'
+        '\t\t\t\t\n\t\t\t\t<div class="wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-418d1e29 '
+        'wp-block-group-is-layout-constrained" style="padding-left:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40)">\n'
+        '\t\t\t\t\t<h2 style="color:#172033;line-height:1.3" class="wp-block-post-title has-text-color has-large-font-size">'
+        '<a href="' + CARD_URL + '" target="_self" >' + TITLE + '</a></h2>\n'
+        '\t\t\t\t\t<div style="color:#536174;font-size:14px;line-height:1.6" class="wp-block-post-excerpt has-text-color">'
+        '<p class="wp-block-post-excerpt__excerpt">' + OG_DESC + '</p>'
+        '<p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="' + CARD_URL + '">Читать далее</a></p></div>\n'
+        '\t\t\t\t</div>\n\t\t\t\t\n\t\t\t</div>\n\t\t\t\n\t\t</li>')
+if "alisa-ai-dlya-biznesa" not in rd("blog/index.html"):
+    bi = rd("blog/index.html")
+    bi = sub1(bi, "<!-- fresh-posts-top -->\n", "<!-- fresh-posts-top -->\n" + card, "blog card insert")
+    wr("blog/index.html", bi)
+    print("blog card inserted")
+else:
+    print("blog card already present")
+
+# 6. homepage "Новые материалы"
+if "alisa-ai-dlya-biznesa" not in rd("index.html"):
+    h = rd("index.html")
+    home_card = ('<article class="new-article"><a href="' + CARD_URL + '"><img src="' + CARD_URL + 'cover.webp" '
+                 'alt="Обложка статьи: ' + TITLE + '" loading="lazy"></a><h3><a href="' + CARD_URL + '">' + TITLE + '</a></h3>'
+                 '<p>' + OG_DESC + '</p><a href="' + CARD_URL + '">Читать статью →</a></article>')
+    GRID = '<section class="new-articles"><h2>Новые материалы</h2><div class="new-articles-grid">'
+    if h.count(GRID) != 1:
+        raise SystemExit("home grid anchor not unique")
+    h = h.replace(GRID, GRID + home_card, 1)
+    if "vygruzka-dannyh-iz-1c" in h:
+        k = h.index("vygruzka-dannyh-iz-1c")
+        art_s = h.rindex('<article class="new-article">', 0, k)
+        art_e = h.index("</article>", k) + len("</article>")
+        h = h[:art_s] + h[art_e:]
+        print("home: dropped 1c card")
+    wr("index.html", h)
+    print("home teasers updated")
+else:
+    print("home teasers already present")
+
+# 7. feeds
+item = ('<item><title>' + TITLE + '</title><link>' + CARD_URL + '</link><guid isPermaLink="true">' + CARD_URL
+        + '</guid><pubDate>' + PUBDATE_RSS + '</pubDate><description>' + OG_DESC
+        + '</description><enclosure url="' + CARD_URL + 'cover.webp" type="image/webp"/><content:encoded><![CDATA[\n'
+        + CONTENT_HTML + ']]></content:encoded><media:content url="' + CARD_URL + 'cover.webp" medium="image"/></item>')
+for feed in ("feed/dzen.xml", "feed/dzen"):
+    if exists(feed) and "alisa-ai-dlya-biznesa" not in rd(feed):
+        s = rd(feed)
+        s = sub1(s, "<ttl>60</ttl>", "<ttl>60</ttl>" + item, "feed item insert " + feed)
+        s = sub1(s, "<lastBuildDate>Sun, 07 Dec 2026 19:00:00 +0300</lastBuildDate>",
+                 "<lastBuildDate>" + PUBDATE_RSS + "</lastBuildDate>", "feed lastBuildDate " + feed)
+        wr(feed, s)
+        print("feed updated:", feed)
+
+# 8. post-sitemap.xml
+if exists("post-sitemap.xml") and "alisa-ai-dlya-biznesa" not in rd("post-sitemap.xml"):
+    sm = rd("post-sitemap.xml")
+    url_block = ('\n\t<url>\n\t\t<loc>' + CARD_URL + '</loc>\n\t\t<lastmod>' + MODIFIED + '</lastmod>\n'
+                 '\t\t<image:image>\n\t\t\t<image:loc>' + CARD_URL + 'cover.webp</image:loc>\n\t\t</image:image>\n\t</url>\n')
+    sm = sm.replace("</urlset>", url_block + "</urlset>", 1)
+    wr("post-sitemap.xml", sm)
+    print("post-sitemap updated")
+
+print("ALISA POST OK")
