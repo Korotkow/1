@@ -100,11 +100,16 @@ def restyle_static_pages():
         if not os.path.isfile(p):
             continue
         s0 = open(p, encoding='utf-8').read()
-        if s0.count('</body>') != 1 or s0.count('</head>') != 1:
+        if s0.count('</head>') != 1:
             print('SKIP b2b-static[%s]: unexpected page structure' % rel)
             continue
-        restyle_file(rel, rel)  # base B2B layer from build_blog
-        s = open(p, encoding='utf-8').read()
+        full = s0.count('</body>') == 1  # truncated pages: mobile layer only
+        if full:
+            restyle_file(rel, rel)  # base B2B layer from build_blog
+            s = open(p, encoding='utf-8').read()
+        else:
+            print('PARTIAL b2b-static[%s]: no </body>, mobile layer only' % rel)
+            s = s0
         s, changed = patch_x(s, rel)
         if changed:
             open(p, 'w', encoding='utf-8').write(s)
