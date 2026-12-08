@@ -131,7 +131,7 @@ CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATA
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
     # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
-    # и для старых пунктов без href (например, «SQL Server для 1С»)." 
+    # и для старых пунктов без href (например, «SQL Server для 1С»).
     old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
     new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
     added_hrefs = new_hrefs - old_hrefs
@@ -181,4 +181,15 @@ if _r3.returncode != 0:
 
 
 # --- B2B static restyle (extra layer) --------------------------------------
-# tools/blog-posts/b2b_static.py (i
+# tools/blog-posts/b2b_static.py (in main) adds the newer B2B rules layer
+# (<style id="ipk-b2b-x">: buttons, cards, form fields, images) to every
+# content page of the mirror. Runs AFTER build_blog.py so article pages
+# already carry the base overlay. Idempotent.
+try:
+    _b2b_src = os.path.join(HERE, os.pardir, "blog-posts", "b2b_static.py")
+    exec(compile(open(_b2b_src, encoding="utf-8").read(), _b2b_src, "exec"),
+         {"__name__": "__main__", "__file__": _b2b_src})
+except Exception as e:  # noqa: BLE001
+    print("B2B STATIC FAIL: %s" % e)
+
+
