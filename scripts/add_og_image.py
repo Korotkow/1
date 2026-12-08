@@ -24,6 +24,7 @@ TARGETS = {
     "konvertaciya-csv-xml-json-python": "parsing-obrabotka-dannyh",
     "zakazat-sozdanie-sajta": "sozdanie-sajtov",
     "seo-prodvizhenie-sajta": "sozdanie-sajtov",
+    "programma-na-zakaz": "programmirovanie-avtomatizaciya",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
