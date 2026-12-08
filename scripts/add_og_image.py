@@ -22,15 +22,17 @@ TARGETS = {
     "razrabotka-parsera-saytov": "parsing-obrabotka-dannyh",
     "avtomatizaciya-excel-csv": "parsing-obrabotka-dannyh",
     "konvertaciya-csv-xml-json-python": "parsing-obrabotka-dannyh",
+    "zakazat-sozdanie-sajta": "sozdanie-sajtov",
+    "seo-prodvizhenie-sajta": "sozdanie-sajtov",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
 OG_IMAGE_TAG = f'<meta property="og:image" content="{OG_IMAGE_URL}">'
 OG_URL_RE = re.compile(
-    r"""<meta\s+property=["']og:url["']\s+content=["'][^"']+["']\s*/?>""",
+    r'''<meta\s+property=["']og:url["']\s+content=["'][^"']+["']\s*/?>''',
     re.IGNORECASE,
 )
-OG_IMAGE_RE = re.compile(r"""<meta\s+property=["']og:image["']""", re.IGNORECASE)
+OG_IMAGE_RE = re.compile(r'''<meta\s+property=["']og:image["']''', re.IGNORECASE)
 
 
 def process_file(path):

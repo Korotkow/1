@@ -17,13 +17,15 @@ ROOT = os.getcwd()
 from spec1 import SERVICES_A, NEW_DATE
 from spec2 import SERVICES_B, CATALOG_INSERTS, SITEMAP_URLS
 from spec3 import SERVICES_C, CATALOG_INSERTS_C, CATEGORY_PATCHES, SITEMAP_URLS_C, NEW_DATE_C
+from spec4 import SERVICES_D, CATALOG_INSERTS_D, CATEGORY_PATCHES_D, SITEMAP_URLS_D, NEW_DATE_D
 
-NEW_DATE = NEW_DATE_C
+NEW_DATE = NEW_DATE_D
 
 SERVICES = {}
 SERVICES.update(SERVICES_A)
 SERVICES.update(SERVICES_B)
 SERVICES.update(SERVICES_C)
+SERVICES.update(SERVICES_D)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
@@ -100,7 +102,7 @@ for slug, sp in SERVICES.items():
     print('OK page:', cat + '/' + slug)
 
 # Правки страниц категорий: направления становятся ссылками, новые направления в списки
-for patch in CATEGORY_PATCHES:
+for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D:
     p = os.path.join(ROOT, patch['path'])
     f = open(p, encoding='utf-8').read()
     if patch['new'] in f:
@@ -122,7 +124,7 @@ print('OK contact blocks added:', added)
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
 changed = False
-CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D
 
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
@@ -145,7 +147,7 @@ print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
-SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D
 
 missing = [u for u in SITEMAP_URLS if u not in sm]
 if not missing:
@@ -187,3 +189,4 @@ try:
          {"__name__": "__main__", "__file__": _b2b_src})
 except Exception as e:  # noqa: BLE001
     print("B2B STATIC FAIL: %s" % e)
+
