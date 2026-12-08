@@ -493,7 +493,7 @@ except ImportError:
         print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
 
 UP_RE = re.compile(
-    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>)<]+\.(?:jpe?g|png|webp|gif)",
+    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\)<]+\.(?:jpe?g|png|webp|gif)",
     re.I,
 )
 SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
