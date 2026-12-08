@@ -46,6 +46,9 @@ GOOGLEKIT = '<!--[googlesitekit-end-of-content]-->'
 
 # B2B restyle overlay (Kostya 07.12: business style). Palette swap only:
 # yellow/purple accents -> corporate blue, softer cards/buttons/badges.
+# NOTE: no backdrop-filter on .site-header — it turns the sticky header into
+# a containing block for the fixed mobile menu overlay, which clips the
+# menu list to the header height (bug found 08.12).
 B2B_MARK = '<style id="ipk-b2b">'
 B2B_CSS = (
     '<style id="ipk-b2b">'
@@ -86,7 +89,6 @@ B2B_CSS = (
     '.ipk-home .block,.ipk-home .cta{border-top-color:#E2E8F0!important}'
     '.ipk-home .kick{color:#1E3A8A!important;font-weight:700!important}'
     '.site-header{position:sticky;top:0;z-index:90;background:rgba(255,255,255,.92);'
-    'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);'
     'border-bottom:1px solid #E2E8F0}'
     '.wp-block-site-title a{font-weight:800;letter-spacing:-.02em;color:#0F172A}'
     '.wp-block-navigation-item__label{font-weight:600;color:#334155;'
@@ -375,7 +377,9 @@ def b2b_patch(s, label):
     if B2B_MARK in s:
         i = s.index(B2B_MARK)
         j = s.index('</style>', i) + len('</style>')
-        if '.site-header{position:sticky' in s[i:j]:
+        if ('.site-header{position:sticky;top:0;z-index:90;'
+                'background:rgba(255,255,255,.92);border-bottom:1px solid #E2E8F0}'
+                in s[i:j]):
             print('SKIP b2b overlay[%s]: up to date' % label)
         else:
             s = s[:i] + B2B_CSS + s[j:]
