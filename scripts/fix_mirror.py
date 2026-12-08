@@ -117,6 +117,10 @@ DOWNLOADS = [
      "wp-content/themes/twentytwentyfive/assets/fonts/manrope/Manrope-VariableFont_wght.woff2"),
     ("https://raw.githubusercontent.com/WordPress/twentytwentyfive/trunk/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2",
      "wp-content/themes/twentytwentyfive/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2"),
+    # Kostya 08.12: the inline wp-emoji loader copied from WP lazy-fetches
+    # this file (ver=7.1.5) and it 404s in the browser console on every page.
+    ("https://core.svn.wordpress.org/trunk/wp-includes/js/wp-emoji-release.min.js",
+     "wp-includes/js/wp-emoji-release.min.js"),
 ]
 
 SUB_SITEMAPS = [
@@ -489,7 +493,7 @@ except ImportError:
         print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
 
 UP_RE = re.compile(
-    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\)<]+\.(?:jpe?g|png|webp|gif)",
+    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>)<]+\.(?:jpe?g|png|webp|gif)",
     re.I,
 )
 SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
