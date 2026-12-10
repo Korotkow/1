@@ -483,3 +483,29 @@ html body .wp-block-post-date{
 [style*="color:#7a00df"] {
   color: #bc8cff !important;
 }
+
+/* ============================================================
+   ФИКС ГЛАВНОЙ (20261210-4): встроенный <style> блока ipk-home
+   задаёт тёмные цвета текста (.lead #333, .intro #333, .block p #444,
+   .step p #444, .card p.t #444, .cta p #333) — на тёмном фоне
+   они нечитаемы, специфичность встроенных правил выше базовой.
+   Перебиваем точечными правилами с !important.
+   ============================================================ */
+.ipk-home .kick,
+.ipk-home .idx{color:var(--dn-cyan)!important}
+.ipk-home .lead,.ipk-home .intro,
+.ipk-home .block p,.ipk-home .step p,
+.ipk-home .card p,.ipk-home .card p.t,
+.ipk-home .cta p{color:#d5e0ee!important}
+.ipk-home h2,.ipk-home h3{color:#f5f9fe!important}
+.ipk-home .more,.ipk-home .link{color:var(--dn-cyan)!important}
+.ipk-home .more:hover,.ipk-home .link:hover{color:var(--dn-lime)!important}
+.ipk-home .btn{
+  background:var(--dn-btn-grad)!important;
+  color:#06121e!important;
+  font-weight:700!important;
+  border-radius:10px!important;
+  box-shadow:0 8px 28px rgba(22,134,207,.21)!important;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.ipk-home .btn:hover{color:#06121e!important;transform:translateY(-2px);box-shadow:0 12px 36px rgba(22,134,207,.32)!important}
