@@ -213,6 +213,24 @@ if "alisa-ai-dlya-biznesa" not in rd("index.html"):
 else:
     print("home teasers already present")
 
+# --- apply the unified dark theme (idempotent) ----------------------------
+# Runs right after the post page, blog card and homepage teasers are done
+# (before feeds/sitemap): theme applies to every .html page even if a later
+# step fails. Copies assets/dark-neon.css into gh-pages and injects the
+# <link> before </head> on every .html page. A failure must not break the
+# mirror commit: the theme is additive and pages keep working without it.
+try:
+    import subprocess as _sp
+    _theme = os.path.join("main-repo", "scripts", "apply_dark_theme.py")
+    _t = _sp.run([sys.executable, _theme], capture_output=True, text=True)
+    print(_t.stdout)
+    if _t.stderr:
+        print(_t.stderr)
+    if _t.returncode != 0:
+        print("DARK THEME APPLY FAIL rc=%s" % _t.returncode)
+except Exception as e:
+    print("DARK THEME APPLY FAIL: %s" % e)
+
 # 7. feeds
 item = ('<item><title>' + TITLE + '</title><link>' + CARD_URL + '</link><guid isPermaLink="true">' + CARD_URL
         + '</guid><pubDate>' + PUBDATE_RSS + '</pubDate><description>' + OG_DESC
@@ -222,8 +240,17 @@ for feed in ("feed/dzen.xml", "feed/dzen"):
     if exists(feed) and "alisa-ai-dlya-biznesa" not in rd(feed):
         s = rd(feed)
         s = sub1(s, "<ttl>60</ttl>", "<ttl>60</ttl>" + item, "feed item insert " + feed)
-        s = sub1(s, "<lastBuildDate>Sun, 07 Dec 2026 19:00:00 +0300</lastBuildDate>",
-                 "<lastBuildDate>" + PUBDATE_RSS + "</lastBuildDate>", "feed lastBuildDate " + feed)
+        OLD_LBD = "<lastBuildDate>Sun, 07 Dec 2026 19:00:00 +0300</lastBuildDate>"
+        if OLD_LBD in s:
+            s = sub1(s, OLD_LBD, "<lastBuildDate>" + PUBDATE_RSS + "</lastBuildDate>", "feed lastBuildDate " + feed)
+        else:
+            # Дата могла быть обновлена вручную — меняем свободно, без abort.
+            _m = re.search(r"<lastBuildDate>[^<]+</lastBuildDate>", s)
+            if _m:
+                s = s[:_m.start()] + "<lastBuildDate>" + PUBDATE_RSS + "</lastBuildDate>" + s[_m.end():]
+                print("feed lastBuildDate replaced (free-form):", feed)
+            else:
+                print("SKIP feed lastBuildDate:", feed)
         wr(feed, s)
         print("feed updated:", feed)
 
@@ -237,22 +264,3 @@ if exists("post-sitemap.xml") and "alisa-ai-dlya-biznesa" not in rd("post-sitema
     print("post-sitemap updated")
 
 print("ALISA POST OK")
-
-# --- apply the unified dark theme (idempotent) ----------------------------
-# Hooked at the end of the pipeline: this script is the last one the fixer
-# invokes, so apply_dark_theme.py runs AFTER all page generators
-# (reopen_services, build_services) and this publisher. It copies
-# assets/dark-neon.css into gh-pages and injects the <link> before </head>
-# on every .html page. A failure must not break the mirror commit: the
-# theme is additive and pages keep working without it.
-try:
-    import subprocess as _sp
-    _theme = os.path.join("main-repo", "scripts", "apply_dark_theme.py")
-    _t = _sp.run([sys.executable, _theme], capture_output=True, text=True)
-    print(_t.stdout)
-    if _t.stderr:
-        print(_t.stderr)
-    if _t.returncode != 0:
-        print("DARK THEME APPLY FAIL rc=%s" % _t.returncode)
-except Exception as e:
-    print("DARK THEME APPLY FAIL: %s" % e)
