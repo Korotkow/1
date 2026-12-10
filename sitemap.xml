@@ -451,6 +451,11 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-excel/</loc>
+		<lastmod>2026-12-10T08:33:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-google-tablic/</loc>
 		<lastmod>2026-11-29T12:21:02+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -502,6 +507,11 @@
 	</url>
 	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/telegram-bot/</loc>
+		<lastmod>2026-12-10T08:33:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/uslugi-programmista/</loc>
 		<lastmod>2026-12-10T08:33:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
@@ -589,15 +599,5 @@
 		<loc>https://ipkorotkov.online/zashchita-upravleniya-dronom-ot-perekhvata/</loc>
 		<lastmod>2026-11-30T13:29:44+00:00</lastmod>
 		<changefreq>weekly</changefreq>
-	</url>
-
-	<url>
-		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/uslugi-programmista/</loc>
-		<lastmod>2026-12-10T08:33:00+00:00</lastmod>
-	</url>
-
-	<url>
-		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-excel/</loc>
-		<lastmod>2026-12-10T08:33:00+00:00</lastmod>
 	</url>
 </urlset>
