@@ -112,6 +112,15 @@ for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGO
     if patch['new'] in f:
         print('SKIP category patch:', patch['path'])
         continue
+    old_hrefs = set(re.findall(r'href="([^"]+)"', patch['old']))
+    new_hrefs = set(re.findall(r'href="([^"]+)"', patch['new']))
+    added_hrefs = new_hrefs - old_hrefs
+    if added_hrefs and all(h in f for h in added_hrefs):
+        # Патч фактически применён: список категории уже содержит все ссылки
+        # из патча (страница обновлялась вручную или пересобиралась с новым
+        # порядком пунктов) — пропускаем вместо аварийного выхода.
+        print('SKIP category patch (links already present):', patch['path'])
+        continue
     if f.count(patch['old']) != 1:
         raise SystemExit('CATEGORY FAIL: %s %r' % (patch['path'], patch['old'][:60]))
     f = f.replace(patch['old'], patch['new'])
