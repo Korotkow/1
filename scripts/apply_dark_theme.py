@@ -17,7 +17,7 @@ import re
 import shutil
 import sys
 
-VER = "20261210-2"
+VER = "20261210-3"
 CSS_SRC = os.path.join("main-repo", "assets", "dark-neon.css")
 LINK_B = ('<link rel="stylesheet" href="/assets/dark-neon.css?v=%s">' % VER).encode()
 MARK_B = b"dark-neon.css"
