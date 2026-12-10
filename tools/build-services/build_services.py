@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Собирает 5 новых страниц услуг из шаблона, вставляет контактный блок
+"""Собирает страницы услуг из шаблона (spec1..spec6), вставляет контактный блок
 на все страницы услуг, обновляет каталог и post-sitemap.xml, затем собирает
 новую статью блога (tools/blog-posts/build_blog.py).
 Идемпотентный запуск: всё уже сделанное — SKIP, ничего не падает.
@@ -19,8 +19,9 @@ from spec2 import SERVICES_B, CATALOG_INSERTS, SITEMAP_URLS
 from spec3 import SERVICES_C, CATALOG_INSERTS_C, CATEGORY_PATCHES, SITEMAP_URLS_C, NEW_DATE_C
 from spec4 import SERVICES_D, CATALOG_INSERTS_D, CATEGORY_PATCHES_D, SITEMAP_URLS_D, NEW_DATE_D
 from spec5 import SERVICES_E, CATALOG_INSERTS_E, CATEGORY_PATCHES_E, SITEMAP_URLS_E, NEW_DATE_E
+from spec6 import SERVICES_F, CATALOG_INSERTS_F, CATEGORY_PATCHES_F, SITEMAP_URLS_F, NEW_DATE_F
 
-NEW_DATE = NEW_DATE_E
+NEW_DATE = NEW_DATE_F
 
 SERVICES = {}
 SERVICES.update(SERVICES_A)
@@ -28,6 +29,7 @@ SERVICES.update(SERVICES_B)
 SERVICES.update(SERVICES_C)
 SERVICES.update(SERVICES_D)
 SERVICES.update(SERVICES_E)
+SERVICES.update(SERVICES_F)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
@@ -104,7 +106,7 @@ for slug, sp in SERVICES.items():
     print('OK page:', cat + '/' + slug)
 
 # Правки страниц категорий: направления становятся ссылками, новые направления в списки
-for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E:
+for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGORY_PATCHES_F:
     p = os.path.join(ROOT, patch['path'])
     f = open(p, encoding='utf-8').read()
     if patch['new'] in f:
@@ -126,12 +128,12 @@ print('OK contact blocks added:', added)
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
 changed = False
-CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E + CATALOG_INSERTS_F
 
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
     # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
-    # и для старых пунктов без href (например, «SQL Server для 1С»).
+    # и для старых пунктов без href (например, «SQL Server для 1С»).    
     old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
     new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
     added_hrefs = new_hrefs - old_hrefs
@@ -149,7 +151,7 @@ print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
-SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E + SITEMAP_URLS_F
 
 missing = [u for u in SITEMAP_URLS if u not in sm]
 if not missing:
@@ -191,5 +193,3 @@ try:
          {"__name__": "__main__", "__file__": _b2b_src})
 except Exception as e:  # noqa: BLE001
     print("B2B STATIC FAIL: %s" % e)
-
-
