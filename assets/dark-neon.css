@@ -454,3 +454,32 @@ html body .wp-block-post-date{
   *,*::before,*::after{transition:none!important;animation:none!important}
   .kc-card:hover,.ipk-home .card:hover{transform:none!important}
 }
+
+/* ============================================================
+   RESCUE: dark inline text colors -> light (added 20261210-2)
+   WP markup uses many inline color:#111/#333/#444/#536174... —
+   they sit on dark background and are unreadable. Per-attribute
+   selectors + !important beat inline styles.
+   ============================================================ */
+[style*="color:#111"], [style*="color:#111111"], [style*="color:#000"], [style*="color:#000000"], [style*="color:#0000"],
+[style*="color:#222"], [style*="color:#222222"], [style*="color:#292929"], [style*="color:#2a2a2a"],
+[style*="color:#313131"], [style*="color:#333"], [style*="color:#333333"], [style*="color:#3a3a3a"],
+[style*="color:#444"], [style*="color:#444444"], [style*="color:#4a4a4a"], [style*="color:#555"], [style*="color:#555555"],
+[style*="color:#172033"], [style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"],
+[style*="color:#243447"], [style*="color:#202b38"], [style*="color:#17283b"], [style*="color:#18344d"] {
+  color: #e6edf3 !important;
+}
+[style*="color:#536174"], [style*="color:#4b6175"], [style*="color:#40566e"], [style*="color:#52677e"],
+[style*="color:#667487"], [style*="color:#33465b"], [style*="color:#718397"], [style*="color:#6a7380"],
+[style*="color:#5e6c7e"], [style*="color:#5a6472"], [style*="color:#6a7a8d"] {
+  color: #9eafc2 !important;
+}
+/* slate-blue links/labels that turn invisible on dark */
+[style*="color:#356b85"], [style*="color:#0f6b78"], [style*="color:#087f98"], [style*="color:#087fa8"],
+[style*="color:#007cba"], [style*="color:#1769aa"], [style*="color:#176b91"], [style*="color:#0d4f82"] {
+  color: #39d5e5 !important;
+}
+/* dark purple link color */
+[style*="color:#7a00df"] {
+  color: #bc8cff !important;
+}
