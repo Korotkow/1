@@ -25,6 +25,7 @@ TARGETS = {
     "zakazat-sozdanie-sajta": "sozdanie-sajtov",
     "seo-prodvizhenie-sajta": "sozdanie-sajtov",
     "programma-na-zakaz": "programmirovanie-avtomatizaciya",
+    "skripty-na-zakaz": "programmirovanie-avtomatizaciya",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
