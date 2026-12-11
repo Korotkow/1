@@ -509,3 +509,19 @@ html body .wp-block-post-date{
   transition:transform .18s ease,box-shadow .18s ease;
 }
 .ipk-home .btn:hover{color:#06121e!important;transform:translateY(-2px);box-shadow:0 12px 36px rgba(22,134,207,.32)!important}
+
+/* ============================================================
+   ФИКС МЕНЮ (20261210-5): встроенный <style> шапки задаёт
+   .wp-block-navigation-item__label{color:#334155} и
+   hover .wp-block-navigation-item__label{color:#1E3A8A} —
+   эти правила бьют НАПРЯМУЮ span внутри ссылки, наследование
+   от __content не работает, пункты меню тёмные на тёмной шапке.
+   Перебиваем label с !important (обычный/ховер/активный).
+   ============================================================ */
+.wp-block-navigation-item__label{color:#d5e0ee!important}
+.wp-block-navigation-item__content:hover .wp-block-navigation-item__label,
+.wp-block-navigation-item__content:focus .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
+.wp-block-navigation .current-menu-item>.wp-block-navigation-item__content .wp-block-navigation-item__label,
+.wp-block-navigation .current_page_item>.wp-block-navigation-item__content .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__label{color:#f0f5fb!important}
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
