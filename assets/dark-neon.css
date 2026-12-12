@@ -525,3 +525,7 @@ html body .wp-block-post-date{
 .wp-block-navigation .current_page_item>.wp-block-navigation-item__content .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__label{color:#f0f5fb!important}
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
+
+/* ABOUT FIX 1212 */
+.kd-about .ka-sub{color:#fff!important}
+.kd-about .ka-card h3{color:#111!important}
