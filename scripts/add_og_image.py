@@ -27,6 +27,7 @@ TARGETS = {
     "programma-na-zakaz": "programmirovanie-avtomatizaciya",
     "skripty-na-zakaz": "programmirovanie-avtomatizaciya",
     "landing-na-zakaz": "sozdanie-sajtov",
+    "nastrojka-1s-udalenno": "1s-avtomatizaciya-ucheta",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
