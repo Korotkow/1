@@ -115,13 +115,13 @@ jobs:
           if before and before != zero_sha:
               changed = subprocess.check_output(
                   ["git", "diff", "--name-only", "--diff-filter=A",
-                   before, sha, "--", "blog/**/index.html"],
+                   before, sha],
                   text=True
               )
           else:
               changed = subprocess.check_output(
                   ["git", "diff-tree", "--no-commit-id", "--name-only",
-                   "--diff-filter=A", "-r", sha, "--", "blog/**/index.html"],
+                   "--diff-filter=A", "-r", sha],
                   text=True
               )
 
