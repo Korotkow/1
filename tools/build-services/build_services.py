@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Собирает страницы услуг из шаблона (spec1..spec8), вставляет контактный блок
+"""Собирает страницы услуг из шаблона (spec1..spec9), вставляет контактный блок
 на все страницы услуг, обновляет каталог и post-sitemap.xml, затем собирает
 новую статью блога (tools/blog-posts/build_blog.py).
 Идемпотентный запуск: всё уже сделанное — SKIP, ничего не падает.
@@ -22,8 +22,9 @@ from spec5 import SERVICES_E, CATALOG_INSERTS_E, CATEGORY_PATCHES_E, SITEMAP_URL
 from spec6 import SERVICES_F, CATALOG_INSERTS_F, CATEGORY_PATCHES_F, SITEMAP_URLS_F, NEW_DATE_F
 from spec7 import SERVICES_G, CATALOG_INSERTS_G, CATEGORY_PATCHES_G, SITEMAP_URLS_G, NEW_DATE_G
 from spec8 import SERVICES_H, CATALOG_INSERTS_H, CATEGORY_PATCHES_H, SITEMAP_URLS_H, NEW_DATE_H
+from spec9 import SERVICES_I, CATALOG_INSERTS_I, CATEGORY_PATCHES_I, SITEMAP_URLS_I, NEW_DATE_I
 
-NEW_DATE = NEW_DATE_H
+NEW_DATE = NEW_DATE_I
 
 SERVICES = {}
 SERVICES.update(SERVICES_A)
@@ -34,6 +35,7 @@ SERVICES.update(SERVICES_E)
 SERVICES.update(SERVICES_F)
 SERVICES.update(SERVICES_G)
 SERVICES.update(SERVICES_H)
+SERVICES.update(SERVICES_I)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
@@ -110,7 +112,7 @@ for slug, sp in SERVICES.items():
     print('OK page:', cat + '/' + slug)
 
 # Правки страниц категорий: направления становятся ссылками, новые направления в списки
-for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGORY_PATCHES_F + CATEGORY_PATCHES_G + CATEGORY_PATCHES_H:
+for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGORY_PATCHES_F + CATEGORY_PATCHES_G + CATEGORY_PATCHES_H + CATEGORY_PATCHES_I:
     p = os.path.join(ROOT, patch['path'])
     f = open(p, encoding='utf-8').read()
     if patch['new'] in f:
@@ -141,7 +143,7 @@ print('OK contact blocks added:', added)
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
 changed = False
-CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E + CATALOG_INSERTS_F + CATALOG_INSERTS_G + CATALOG_INSERTS_H
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E + CATALOG_INSERTS_F + CATALOG_INSERTS_G + CATALOG_INSERTS_H + CATALOG_INSERTS_I
 
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
@@ -164,7 +166,7 @@ print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
-SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E + SITEMAP_URLS_F + SITEMAP_URLS_G + SITEMAP_URLS_H
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E + SITEMAP_URLS_F + SITEMAP_URLS_G + SITEMAP_URLS_H + SITEMAP_URLS_I
 
 missing = [u for u in SITEMAP_URLS if u not in sm]
 if not missing:

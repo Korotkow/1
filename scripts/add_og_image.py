@@ -27,6 +27,7 @@ TARGETS = {
     "programma-na-zakaz": "programmirovanie-avtomatizaciya",
     "skripty-na-zakaz": "programmirovanie-avtomatizaciya",
     "landing-na-zakaz": "sozdanie-sajtov",
+    "vnedrenie-ii-v-biznes": "programmirovanie-avtomatizaciya",
     "nastrojka-1s-udalenno": "1s-avtomatizaciya-ucheta",
 }
 
