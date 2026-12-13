@@ -80,7 +80,7 @@ jobs:
                   if tag == "div":
                       self.depth += 1
                   if tag in ("p", "h2", "h3", "h4", "li"):
-                      self.parts.append("\\n\\n")
+                      self.parts.append("\n\n")
 
               def handle_endtag(self, tag):
                   if not self.capturing:
@@ -91,7 +91,7 @@ jobs:
                   if self.skip_depth:
                       return
                   if tag in ("p", "h2", "h3", "h4", "li"):
-                      self.parts.append("\\n\\n")
+                      self.parts.append("\n\n")
                   if tag == "div":
                       self.depth -= 1
                       if self.depth <= 0:
@@ -159,7 +159,7 @@ jobs:
               title = meta.get("og:title") or meta.get("twitter:title")
               if not title:
                   raise RuntimeError(f"No article title found in {path}")
-              title = re.sub(r"\\s*\\|\\s*Коротков\\s*$", "", title).strip()
+              title = re.sub(r"\s*\|\s*Коротков\s*$", "", title).strip()
 
               link = meta.get("og:url") or meta.get("canonical")
               if not link:
@@ -175,16 +175,16 @@ jobs:
                   article_parser = ArticleTextParser()
                   article_parser.feed(source)
                   lead = html.unescape("".join(article_parser.parts))
-                  lead = re.sub(r"\\s+", " ", lead).strip()
+                  lead = re.sub(r"\s+", " ", lead).strip()
                   lead = lead[:420].rsplit(" ", 1)[0].rstrip()
 
-              lead = re.sub(r"\\s+", " ", html.unescape(lead)).strip()
-              caption = f"{title}\\n\\n{lead}\\n\\nПолная статья: {link}"
+              lead = re.sub(r"\s+", " ", html.unescape(lead)).strip()
+              caption = f"{title}\n\n{lead}\n\nПолная статья: {link}"
               if len(caption) > 1024:
-                  fixed = f"{title}\\n\\n\\n\\nПолная статья: {link}"
+                  fixed = f"{title}\n\n\n\nПолная статья: {link}"
                   available = max(100, 1024 - len(fixed))
                   lead = lead[:available].rsplit(" ", 1)[0].rstrip()
-                  caption = f"{title}\\n\\n{lead}\\n\\nПолная статья: {link}"
+                  caption = f"{title}\n\n{lead}\n\nПолная статья: {link}"
 
               sent = send_photo(photo, caption)
               print(
