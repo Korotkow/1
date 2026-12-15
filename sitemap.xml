@@ -121,6 +121,11 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/blog/avtomatizaciya-biznes-processov/</loc>
+		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/blog/avtomatizaciya-malogo-biznesa-2026/</loc>
 		<lastmod>2026-12-06T01:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -640,6 +645,4 @@
 		<lastmod>2026-11-30T13:29:44+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
-
-<url><loc>https://ipkorotkov.online/blog/avtomatizaciya-biznes-processov/</loc><lastmod>2026-12-15T00:00:00+00:00</lastmod><changefreq>weekly</changefreq></url>
 </urlset>
