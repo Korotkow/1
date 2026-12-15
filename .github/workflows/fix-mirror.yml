@@ -18,6 +18,9 @@ jobs:
           ref: main
           path: main-repo
 
+      - name: Install Pillow
+        run: python3 -m pip install --disable-pip-version-check --root-user-action=ignore pillow
+
       - name: Apply fixes
         run: python3 main-repo/scripts/fix_mirror.py
 
@@ -28,7 +31,23 @@ jobs:
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit"
-          else
-            git commit -m "mirror-fix: restore portfolio menu, theme fonts, core JS, clean dead endpoints"
-            git push origin gh-pages
+            exit 0
           fi
+          git commit -m "mirror-fix: repair escaped literal newline before </head> on all pages; keep portfolio menu, theme fonts, core JS clean"
+          # gh-pages получает сторонние коммиты (SEO-правки), поэтому перед пушем
+          # нужно подтянуть свежие изменения, иначе push отклоняется.
+          git fetch origin gh-pages
+          if git pull --rebase --autostash origin gh-pages; then
+            echo "rebased onto fresh gh-pages"
+          else
+            git rebase --abort || true
+            echo "::error::rebase onto origin/gh-pages conflicted; manual fix needed"
+            git status --short | head -20
+            exit 1
+          fi
+          if ! git push origin gh-pages 2>push_err.log; then
+            echo "::error::git push failed: $(tail -5 push_err.log)"
+            tail -20 push_err.log
+            exit 1
+          fi
+          echo "push ok"
