@@ -1,0 +1,86 @@
+name: Install Yandex.Metrika on static pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/install-metrika.yml
+permissions:
+  contents: write
+concurrency:
+  group: install-yandex-metrika
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - name: Add counter to every public HTML page
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          snippet = """<!-- Yandex.Metrika counter -->
+          <script type="text/javascript">
+              (function(m,e,t,r,i,k,a){
+                  m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+                  m[i].l=1*new Date();
+                  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+                  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+              })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114161309', 'ym');
+              ym(114161309, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+          </script>
+          <noscript><div><img src="https://mc.yandex.ru/watch/114161309" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+          <!-- /Yandex.Metrika counter -->"""
+          pages = sorted(p for p in Path(".").rglob("*.html")
+                         if ".git" not in p.parts
+                         and not (p.parts and p.parts[0] == "ipkorotkov-site (1)"))
+          changed = 0
+          already = 0
+          bad = []
+          for p in pages:
+              s = p.read_text(encoding="utf-8", errors="replace")
+              if "114865521" in s:
+                  s = s.replace("114865521", "114161309")
+              if "ym(114161309" in s:
+                  already += 1
+                  if s.count("ym(114161309") != 1:
+                      bad.append(f"{p}: duplicate selected counter")
+                  if s != p.read_text(encoding="utf-8", errors="replace"):
+                      p.write_text(s, encoding="utf-8")
+                      changed += 1
+                  continue
+              if "mc.yandex.ru" in s:
+                  bad.append(f"{p}: another Yandex counter exists; not adding a duplicate")
+                  continue
+              if not re.search(r"</head\\s*>", s, re.I):
+                  bad.append(f"{p}: closing head not found")
+                  continue
+              s = re.sub(r"</head\\s*>", lambda m: snippet + "\\n" + m.group(0), s, count=1, flags=re.I)
+              p.write_text(s, encoding="utf-8")
+              changed += 1
+          print(f"HTML pages: {len(pages)}; updated: {changed}; already had selected counter: {already}")
+          if bad:
+              print("\\n".join(bad))
+              sys.exit(1)
+          missing = [str(p) for p in pages if "ym(114161309" not in p.read_text(encoding="utf-8", errors="replace")]
+          if missing:
+              print("Pages without selected counter:", *missing, sep="\\n")
+              sys.exit(1)
+          PY
+      - name: Commit and push to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.html'
+          if git diff --cached --quiet; then
+            echo "All public HTML pages already have the selected counter"
+          else
+            git commit -m "Install Yandex.Metrika 114161309 across public pages"
+            git push origin HEAD:gh-pages
+          fi
