@@ -30,6 +30,7 @@ TARGETS = {
     "vnedrenie-ii-v-biznes": "programmirovanie-avtomatizaciya",
     "nastrojka-1s-udalenno": "1s-avtomatizaciya-ucheta",
     "soprovozhdenie-1s": "1s-avtomatizaciya-ucheta",
+    "seo-audit-sajta": "sozdanie-sajtov",
 }
 
 OG_IMAGE_URL = "https://ipkorotkov.online/covers/cover-analytics.webp"
