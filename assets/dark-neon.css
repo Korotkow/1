@@ -529,3 +529,8 @@ html body .wp-block-post-date{
 /* ABOUT FIX 1212 */
 .kd-about .ka-sub{color:#fff!important}
 .kd-about .ka-card h3{color:#f5f9fe!important}
+
+/* Акцентные подписи Gutenberg: не оставляем тёмно-синий текст на тёмных карточках */
+html body .wp-block-post-content .wp-block-paragraph.has-accent-4-color.has-small-font-size{
+  color:#39d5e5!important;
+}
