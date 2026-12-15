@@ -27,23 +27,12 @@ Fixes:
     /uslugi/<slug>/ links inside posts to the closest live services page,
     and appends a small CTA block to posts whose <main> has no live services
     link (matched by post slug, idempotent).
-11. Publishes images (covers) listed in scripts/covers.json: downloads each
-    one from its public Yandex Disk link and commits it into gh-pages, so
-    new artwork never has to be uploaded to GitHub manually.
-12. Ad label on the homepage "Новые материалы" teasers block removed
-    (Kostya 07.12: the label is no longer wanted; build_blog also cleans
-    any leftovers).
-13. Runs scripts/reopen_services.py from main-repo first: restores the
-    closed service sections (1C, app publishing, 3D by photo, 3D fixes),
-    rebuilds the /uslugi/ catalog cards 05-08 and restores the 4 missing
-    page-sitemap URLs. Aborts before committing if that script reports
-    failures, so a broken mirror is never pushed.
-14. Publishes a "source code on GitHub" section on /portfolio/ linking
-    to the open repositories (idempotent; older version replaced).
-15. Runs tools/build-services/build_services.py from main-repo: generates
-    5 new service pages (1C export, Metrika, Direct, AI automation,
-    marketplace cards) from the existing page template, updates the
-    /uslugi/ catalog links and post-sitemap.xml. Aborts on any mismatch.
+11. Repairs an escaped literal "\\n" (backslash + n) that 114 of the scraped
+    pages carry between the closing Yandex.Metrika comment and </head>.
+    A text node in <head> makes the browser switch into body early, so the
+    characters "\\n" are rendered as visible text above the header.
+    Only that exact pattern is touched; "\\n" inside <code> listings of posts
+    is legit source code and must not be modified.
 """
 import glob
 import json
@@ -82,10 +71,21 @@ RE_CSS_URL = re.compile(
 )
 
 # Jetpack contact form is backend-only: on the static mirror POST returns 405.
-# The live static FormSubmit form on /contacts/ is installed separately by
-# install_contact_form.py and must NOT be replaced. Jetpack form markup is no
-# longer replaced with the contacts note (the dead Jetpack forms were removed
-# from the mirror earlier; new Jetpack forms do not exist on gh-pages).
+# Replace the form with a direct-contacts note (same data as the contacts card).
+CONTACT_NOTE = (
+    '<section class="kc-card"><h2>Заявка</h2>'
+    '<p class="kc-note">Форма отправки временно недоступна — напишите напрямую, отвечу быстро:</p>'
+    '<div class="kc-item"><span class="kc-label">Telegram</span>'
+    '<a href="https://t.me/+79641519362" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></div>'
+    '<div class="kc-item"><span class="kc-label">Электронная почта</span>'
+    '<a href="mailto:tochka_rosta24@list.ru">tochka_rosta24@list.ru</a></div>'
+    '<div class="kc-item"><span class="kc-label">MAX</span>'
+    '<a href="https://max.ru/u/f9LHodD0cOLDCVk4BwdKehW1RsW5hzz6v6N22YWoCYZJZyfWY8FRM7XEB7U" target="_blank" rel="noopener noreferrer">Написать в MAX</a></div>'
+    '</section>'
+)
+RE_JP_FORM = re.compile(
+    r"<form\b[^>]*jetpack-contact-form__form[^>]*>.*?</form>\s*", re.I | re.S
+)
 RE_JP_TAG = re.compile(
     r"<(?:script|link)\b[^>]*(?:jetpack-forms|grunion|jetpack-stats)[^>]*>\s*", re.I
 )
@@ -99,6 +99,11 @@ RE_JP_SCRIPT = re.compile(
 RE_JP_STATS_BARE = re.compile(
     r"[ \t]*_stq = window\._stq \|\| \[\];.*?//#\s*sourceURL=jetpack-stats-js-before[ \t\r\n]*",
     re.S,
+)
+# Escaped literal "\n" between the Metrika closing comment and </head>
+# (see item 11 of the docstring). Exact-context pattern only.
+RE_HEAD_LIT_NEWLINE = re.compile(
+    r"(<!-- /Yandex\.Metrika counter -->)\\n+(</head>)"
 )
 
 # (source URL, destination path inside gh-pages)
@@ -117,10 +122,6 @@ DOWNLOADS = [
      "wp-content/themes/twentytwentyfive/assets/fonts/manrope/Manrope-VariableFont_wght.woff2"),
     ("https://raw.githubusercontent.com/WordPress/twentytwentyfive/trunk/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2",
      "wp-content/themes/twentytwentyfive/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2"),
-    # Kostya 08.12: the inline wp-emoji loader copied from WP lazy-fetches
-    # this file (ver=7.1.5) and it 404s in the browser console on every page.
-    ("https://core.svn.wordpress.org/trunk/wp-includes/js/wp-emoji-release.min.js",
-     "wp-includes/js/wp-emoji-release.min.js"),
 ]
 
 SUB_SITEMAPS = [
@@ -131,72 +132,16 @@ SUB_SITEMAPS = [
     "post_tag-sitemap.xml",
 ]
 
-# --- reopen closed service sections (one-shot) ---------------------------
-# scripts/reopen_services.py (in main) restores the closed service pages
-# (1C, app publishing, 3D by photo, 3D fixes), rebuilds the /uslugi/
-# catalog cards 05-08 and restores the missing page-sitemap URLs.
-# Aborts before committing if the script reports failures, so a broken
-# mirror is never pushed.
-_r = subprocess.run(
-    [sys.executable, os.path.join("main-repo", "scripts", "reopen_services.py"), "."],
-    capture_output=True, text=True,
-)
-print(_r.stdout)
-if _r.stderr:
-    print(_r.stderr)
-if _r.returncode != 0:
-    print("REOPEN FAILED - aborting so the mirror is not committed broken")
-    sys.exit(1)
-
-# --- generate new service pages (one-shot) -------------------------------
-# tools/build-services/build_services.py (in main) creates the 5 new
-# service pages from the existing template, updates the /uslugi/ catalog
-# links and post-sitemap.xml. Aborts before committing on any mismatch.
-_r2 = subprocess.run(
-    [sys.executable, os.path.join("main-repo", "tools", "build-services", "build_services.py"), "."],
-    capture_output=True, text=True,
-)
-print(_r2.stdout)
-if _r2.stderr:
-    print(_r2.stderr)
-if _r2.returncode != 0:
-    print("BUILD SERVICES FAILED - aborting so the mirror is not committed broken")
-    sys.exit(1)
-
-
-# --- add Open Graph image to the five new analytics service pages --------
-# Runs after build_services.py creates the target pages and before cleanup.
-# The helper is idempotent and aborts the mirror run if any target is missing.
-subprocess.run(
-    [sys.executable, os.path.join("main-repo", "scripts", "add_og_image.py")],
-    check=True,
-)
-
-# Kostya 07.12: secondary grey labels (breadcrumbs like "Обо мне / ...",
-# kickers/eyebrows, numbers, card indexes, post dates) -> solid dark #111.
-DARK_LABELS_CSS = (
-    '<style id="ipk-dark-labels">'
-    '.kd-about .ka-kicker,.kd-about .ka-num,.kd-contact .kc-kicker,.kd-contact .kc-label,'
-    'body .wp-block-post-content .kd-about .ka-kicker,'
-    'body .wp-block-post-content .kd-about .ka-num,'
-    'body .wp-block-post-content .kd-contact .kc-kicker,'
-    'body .wp-block-post-content .kd-contact .kc-label,'
-    'body .wp-block-post-content .kb-wrap .kb-kicker,'
-    'body .wp-block-post-content .kx .eyebrow,'
-    'body .wp-block-post-content .kc-price .kc-eyebrow,'
-    'body .wp-block-post-content .pp-github .pp-eyebrow,'
-    'body .wp-block-post-content .kk-shop .eyebrow,'
-    '.home-eyebrow,.card-index,.wp-block-post-date{color:#111!important}'
-    '</style>')
-
 html_files = sorted(
     f for f in set(glob.glob("**/*.html", recursive=True))
     if not f.startswith("main-repo/") and os.path.isfile(f)
 )
 
 nav_stats = {}
+head_lit_fixed = 0
 link_removed = 0
 script_removed = 0
+form_replaced = 0
 jp_tag_removed = 0
 for f in html_files:
     with open(f, encoding="utf-8", errors="replace") as fh:
@@ -213,13 +158,14 @@ for f in html_files:
     s, n4 = RE_LINK_PLUGIN.subn("", s)
     link_removed += n1 + n4
     script_removed += n2 + n3
+    s, n5 = RE_JP_FORM.subn(CONTACT_NOTE, s)
     s, n6 = RE_JP_TAG.subn("", s)
     s, n7 = RE_JP_SCRIPT.subn("", s)
     s, n8 = RE_JP_STATS_BARE.subn("", s)
+    s, n_head_lit = RE_HEAD_LIT_NEWLINE.subn(r"\1\n\2", s)
+    head_lit_fixed += n_head_lit
+    form_replaced += n5
     jp_tag_removed += n6 + n7 + n8
-    if 'ipk-dark-labels' not in s and '</body>' in s:
-        j = s.rfind('</body>')
-        s = s[:j] + DARK_LABELS_CSS + s[j:]
     if s != orig:
         with open(f, "w", encoding="utf-8") as fh:
             fh.write(s)
@@ -232,59 +178,9 @@ for f in no_nav[:20]:
     print("  untouched: %s" % f)
 print("Dead <link> tags removed: %d" % link_removed)
 print("Plugin script/style tags removed: %d" % script_removed)
+print("Jetpack forms replaced with contacts note: %d" % form_replaced)
 print("Jetpack form tags removed: %d" % jp_tag_removed)
-
-# --- ad label on the "Новые материалы" block removed (Kostya 07.12):
-# the label is no longer wanted on the homepage teasers.
-# --- portfolio: source code on GitHub block --------------------------------
-# Adds a small section to /portfolio/ linking to the open GitHub
-# repositories: the site pipeline, the Python MP3 player, the Unreal game
-# sources, the Wordstat parser and the boiler manual generator.
-# Idempotent: if an older version of the block is already present it is
-# replaced with the current one.
-PORTFOLIO_MARK = "<!-- github-source-code-block -->"
-PORTFOLIO_CODE = (
-    PORTFOLIO_MARK + "\n"
-    '<h2 class="wp-block-heading">Исходный код — GitHub</h2>\n\n'
-    '<p class="wp-block-paragraph">Ключевые проекты открыты в репозиториях '
-    'GitHub — можно посмотреть, как всё устроено изнутри:</p>\n\n'
-    '<ul class="wp-block-list">\n'
-    '<li><a href="https://github.com/Korotkow/1">Korotkow/1</a> — сайт '
-    'ipkorotkov.online и скрипты конвейера на Python (GitHub Actions): '
-    'автоматическая публикация страниц и статей, восстановление услуг, '
-    'обложки и форма заявки.</li>\n'
-    '<li><a href="https://github.com/Korotkow/1/blob/main/mp3_player.py">'
-    'MP3-плеер на Python</a> — десктопный плеер: библиотека треков, '
-    'воспроизведение, сканирование папок.</li>\n'
-    '<li><a href="https://github.com/Korotkow/1/tree/main/Source">'
-    'NetShooter — игра на Unreal Engine</a> — исходники игрового проекта '
-    'в открытом доступе.</li>\n'
-    '<li><a href="https://github.com/Korotkow/Parser">Korotkow/Parser</a> — '
-    'парсер частотности поисковых запросов через Yandex Cloud API: '
-    'лимиты запросов, повторные попытки, выгрузка в CSV и JSON.</li>\n'
-    '<li><a href="https://github.com/Korotkow/oshibkikotla">'
-    'Korotkow/oshibkikotla</a> — генератор справочника «Ошибки газовых '
-    'котлов»: статический сайт собирается скриптом из таблиц данных.</li>\n'
-    '<li>Полный список открытых проектов: '
-    '<a href="https://github.com/Korotkow">github.com/Korotkow</a>.</li>\n'
-    '</ul>\n'
-)
-PORTFOLIO_BLOCK_RE = re.compile(re.escape(PORTFOLIO_MARK) + r".*?</ul>", re.S)
-_p_done = 0
-if os.path.isfile("portfolio/index.html"):
-    with open("portfolio/index.html", encoding="utf-8", errors="replace") as _fh:
-        _ps = _fh.read()
-    if PORTFOLIO_MARK in _ps:
-        _ps = PORTFOLIO_BLOCK_RE.sub(lambda _m: PORTFOLIO_CODE, _ps, count=1)
-        with open("portfolio/index.html", "w", encoding="utf-8") as _fh:
-            _fh.write(_ps)
-        _p_done = 1
-    elif "</main>" in _ps:
-        _ps = _ps.replace("\n</main>", "\n\n" + PORTFOLIO_CODE + "\n</main>", 1)
-        with open("portfolio/index.html", "w", encoding="utf-8") as _fh:
-            _fh.write(_ps)
-        _p_done = 1
-print('Portfolio "source code on GitHub" block updated/added: %d' % _p_done)
+print("Escaped literal \\n before </head> repaired: %d" % head_lit_fixed)
 
 # --- posts without services links: add a CTA block -----------------------
 # Anchors each blog post to the matching services page, so readers can go
@@ -307,20 +203,14 @@ USLUG_VALID = {
 # Old service slugs referenced by scraped posts no longer exist on the live
 # site; redirect them to the closest current services page.
 BROKEN_USLUG_MAP = {
+    "avtomatizaciya-na-python": "programmirovanie-avtomatizaciya",
+    "parser-cen": "parsing-obrabotka-dannyh",
+    "dorabotki-i-lechenie-wordpress": "sozdanie-sajtov",
+    "sozdanie-sajtov-pod-klyuch": "sozdanie-sajtov",
     "udalyonnoe-upravlenie-bpla": "programmirovanie-avtomatizaciya",
 }
 RE_MAIN_BLOCK = re.compile(r"<main\b.*?</main>", re.S)
 RE_USLUG_REF = re.compile(r"/uslugi/([a-z0-9-]+)/")
-# CTA services block appended by this fixer: matched so a block is never
-# added twice (older runs without the guard stacked several identical
-# blocks in the same post; the dedupe below collapses them back to one).
-RE_CTA_BLOCK = re.compile(
-    r'<section style="margin-top:2rem;padding:1rem 1\.25rem;'
-    r'border:1px solid #cfd8dc;border-radius:12px;">\s*'
-    r'<p style="margin:0;"><strong>Нужна помощь по теме статьи\?</strong>'
-    r'.*?</section>\s*',
-    re.S,
-)
 
 def uslug_match(slug):
     for pat, uslug_slug, title in USLUG_SERVICES:
@@ -328,7 +218,7 @@ def uslug_match(slug):
             return uslug_slug, title
     return USLUG_DEFAULT
 
-cta_added = cta_skipped = cta_deduped = 0
+cta_added = cta_skipped = 0
 broken_fixed = 0
 if os.path.exists("post-sitemap.xml"):
     post_urls = [
@@ -344,36 +234,15 @@ if os.path.exists("post-sitemap.xml"):
         slug = path.rsplit("/", 1)[-1].replace("index.html", "").strip("/")
         with open(path, encoding="utf-8", errors="replace") as fh:
             s = fh.read()
-        orig_s = s
         n_broken = 0
         for old_slug, target in BROKEN_USLUG_MAP.items():
             n_broken += s.count("/uslugi/%s/" % old_slug)
             s = s.replace("/uslugi/%s/" % old_slug, "/uslugi/%s/" % target)
         broken_fixed += n_broken
-        # Collapse repeated CTA blocks stacked by earlier runs into one.
-        cta_blocks = RE_CTA_BLOCK.findall(s)
-        if len(cta_blocks) > 1:
-            s = RE_CTA_BLOCK.sub("", s)
-            _i = s.rfind("</main>")
-            if _i != -1:
-                s = s[:_i] + cta_blocks[0] + s[_i:]
-            else:
-                s = s + cta_blocks[0]
-            cta_deduped += 1
         m = RE_MAIN_BLOCK.search(s)
         ref_slugs = set(RE_USLUG_REF.findall(m.group(0))) if m else set()
         if not m or not (ref_slugs & USLUG_VALID):
             cta_skipped += 1
-            if s != orig_s:
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(s)
-            continue
-        if cta_blocks:
-            # block already present (possibly deduped above) — never add again
-            cta_skipped += 1
-            if s != orig_s:
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(s)
             continue
         uslug_slug, title = uslug_match(slug)
         cta = (
@@ -391,8 +260,7 @@ if os.path.exists("post-sitemap.xml"):
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(s)
         cta_added += 1
-print("Posts CTA services blocks added: %d (skipped: %d, deduped: %d)"
-      % (cta_added, cta_skipped, cta_deduped))
+print("Posts CTA services blocks added: %d (skipped: %d)" % (cta_added, cta_skipped))
 print("Broken /uslugi/ links redirected: %d" % broken_fixed)
 
 # --- sitemap_index.xml + rebuilt sitemap.xml -----------------------------
@@ -430,7 +298,6 @@ index_xml = (
     + "".join(
         "\t<sitemap><loc>%s/%s</loc></sitemap>\n" % (BASE, name) for name in SUB_SITEMAPS if os.path.exists(name)
     )
-    + "\t<sitemap><loc>%s/sitemap.xml</loc></sitemap>\n" % BASE
     + "</sitemapindex>\n"
 )
 open("sitemap_index.xml", "w", encoding="utf-8").write(index_xml)
@@ -493,7 +360,7 @@ except ImportError:
         print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
 
 UP_RE = re.compile(
-    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>\)<]+\.(?:jpe?g|png|webp|gif)",
+    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>)<]+\.(?:jpe?g|png|webp|gif)",
     re.I,
 )
 SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
@@ -661,57 +528,6 @@ else:
     print("COVERS manifest not found: %s" % MANIFEST)
 print("Covers published from Yandex Disk: %d (failed: %d)" % (covers_done, covers_fail))
 
-# --- set homepage Open Graph image (cover-main.webp) ----------------------
-# set_home_og.py swaps the legacy 512x512 PNG og:image on index.html for the
-# fresh 1200x1200 covers/cover-main.webp (see covers.json). Runs AFTER the
-# covers step so the file is already in place. Idempotent; aborts the mirror
-# run if the cover or the homepage is missing.
-subprocess.run(
-    [sys.executable, os.path.join("main-repo", "scripts", "set_home_og.py")],
-    check=True,
-)
-
-# --- run the contact-form installer ---------------------------------------
-# install_contact_form.py puts the static FormSubmit form on /contacts/
-# (replacing the dead-Jetpack contacts note), links the note on other pages
-# to the live form and publishes thanks.html. Kept in a separate file so
-# this fixer stays focused on the mirror itself. Runs BEFORE the cleanup
-# below removes the main-repo checkout it is read from.
-try:
-    _installer = os.path.join("main-repo", "scripts", "install_contact_form.py")
-    exec(compile(open(_installer, encoding="utf-8").read(), _installer, "exec"),
-         {"__name__": "__main__"})
-except Exception as e:  # noqa: BLE001
-    print("CONTACT FORM INSTALL FAIL: %s" % e)
-
-# --- portfolio cards for open-source projects ------------------------------
-# portfolio_cards.py adds the NetShooter (Unreal game) and Wordstat parser
-# cards to the "Программы и интерфейсы" section of /portfolio/. The card
-# images are published from the Yandex Disk via covers.json above, so this
-# runs AFTER the covers step. Idempotent, guarded by an HTML comment marker.
-try:
-    _cards = os.path.join("main-repo", "scripts", "portfolio_cards.py")
-    exec(compile(open(_cards, encoding="utf-8").read(), _cards, "exec"),
-         {"__name__": "__main__"})
-except Exception as e:  # noqa: BLE001
-    print("PORTFOLIO CARDS FAIL: %s" % e)
-
-# --- publish Alisa AI blog post (invoke publish_alisa_post.py on the gh-pages checkout) ---
-try:
-    _pub = os.path.join("main-repo", "scripts", "publish_alisa_post.py")
-    if os.path.isfile(_pub):
-        import subprocess as _sp
-        _r = _sp.run([sys.executable, _pub, "."], capture_output=True, text=True)
-        print("[publish] RC:", _r.returncode)
-        if _r.stdout:
-            print(_r.stdout[-3000:])
-        if _r.stderr:
-            print("STDERR:", _r.stderr[-3000:])
-    else:
-        print("[publish] script missing, skip")
-except Exception as _exc:
-    print("[publish] ALISA POST FAIL:", repr(_exc))
-
 # --- cleanup: keep main-repo checkout out of the pushed tree -------------
 subprocess.run(["rm", "-rf", "main-repo"], check=False)
 subprocess.run(["git", "rm", "-r", "--cached", "main-repo"], check=False,
@@ -725,7 +541,7 @@ for f in html_files:
         continue
     with open(f, encoding="utf-8", errors="replace") as fh:
         s = fh.read()
-    refs = re.findall(r'(?:src|href)=[\"\']([^\"\']+)[\"\']', s)
+    refs = re.findall(r'(?:src|href)=["\']([^"\']+)["\']', s)
     refs += RE_CSS_URL.findall(s)
     for u in refs:
         u = urllib.parse.unquote(u)
