@@ -58,19 +58,19 @@ jobs:
               if "mc.yandex.ru" in s:
                   bad.append(f"{p}: another Yandex counter exists; not adding a duplicate")
                   continue
-              if not re.search(r"</head\\s*>", s, re.I):
+              if "</head>" not in s.lower():
                   bad.append(f"{p}: closing head not found")
                   continue
-              s = re.sub(r"</head\\s*>", lambda m: snippet + "\\n" + m.group(0), s, count=1, flags=re.I)
+              s = s.replace("</head>", snippet + "\\n</head>", 1)
               p.write_text(s, encoding="utf-8")
               changed += 1
           print(f"HTML pages: {len(pages)}; updated: {changed}; already had selected counter: {already}")
           if bad:
-              print("\\n".join(bad))
+              print("\n".join(bad))
               sys.exit(1)
           missing = [str(p) for p in pages if "ym(114161309" not in p.read_text(encoding="utf-8", errors="replace")]
           if missing:
-              print("Pages without selected counter:", *missing, sep="\\n")
+              print("Pages without selected counter:", *missing, sep="\n")
               sys.exit(1)
           PY
       - name: Commit and push to gh-pages
