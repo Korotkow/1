@@ -1,7 +1,14 @@
-/* ABOUT FIX 1216-2: светлый CTA-блок «Обсудим задачу» на /about/ —
-   текст в нём делаем чёрным (фон блока белый, тёмная тема перебивала
-   его белым/светло-серым и он был нечитаем) */
-html body main .wp-block-post-content .kd-about .ka-cta h2,
-html body main .wp-block-post-content .kd-about .ka-cta p{
-  color:#111111!important;
+/* dark-neon — VPS mirror theme (ver 20261216-2) */
+
+:root{
+  --ipk-bg:#0a0f18;
+  --ipk-panel:rgba(17,24,39,.92);
+  --ipk-line:#223047;
+  --ipk-text:#e6eef8;
+  --ipk-body:#d5e0ee;
+  --ipk-muted:#b3c2d6;
+  --ipk-accent:#2e6df6;
+  --ipk-accent-2:#39d5e5;
+  --dn-line:#354760;
+  --dn-panel:rgba(34,47,69,.92);
 }
