@@ -528,4 +528,47 @@ html body .wp-block-post-date{
 
 /* ABOUT FIX 1212 */
 .kd-about .ka-sub{color:#fff!important}
-.kd-about .ka-card h3{color:#111!important}
+.kd-about .ka-card h3{color:#f5f9fe!important}
+
+/* Акцентные подписи Gutenberg: не оставляем тёмно-синий текст на тёмных карточках */
+html body .wp-block-post-content .wp-block-paragraph.has-accent-4-color.has-small-font-size{
+  color:#39d5e5!important;
+}
+
+
+/* ============================================================
+   ABOUT FIX 1216 (16.12):
+   - под шапкой тёмная «рамка»/полоса — убираем тень шапки;
+   - фон секции /about/ сливаем с общим фоном (без рамок вокруг блока);
+   - панель hero на /about/ делаем прозрачной (без границы);
+   - форма заявки на /contacts/: светлее плейсхолдеры и подписи.
+   Селекторы усилены (html body main .wp-block-post-content ...),
+   чтобы перебить инлайн-стили в теле страницы.
+   ============================================================ */
+html body header.wp-block-template-part,
+html body .wp-site-blocks>header{
+  box-shadow:none!important;
+}
+html body main .wp-block-post-content .kd-about{
+  background:transparent!important;
+}
+html body main .wp-block-post-content .kd-about .ka-hero{
+  background:transparent!important;
+  border-bottom:0!important;
+}
+html body main .wp-block-post-content .contact-form-modern ::placeholder{
+  color:#e8eef7!important;
+  opacity:1!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-subtitle{
+  color:#dfe8f2!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-hint{
+  color:#cfd9e6!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-privacy{
+  color:#cfd9e6!important;
+}
+html body main .wp-block-post-content .contact-form-modern label{
+  color:#eef3fa!important;
+}
