@@ -572,3 +572,11 @@ html body main .wp-block-post-content .contact-form-modern .cf-privacy{
 html body main .wp-block-post-content .contact-form-modern label{
   color:#eef3fa!important;
 }
+
+/* ABOUT FIX 1216-2: светлый CTA-блок «Обсудим задачу» на /about/ —
+   текст в нём делаем чёрным (фон блока белый, тёмная тема перебивала
+   его белым/светло-серым и он был нечитаем) */
+html body main .wp-block-post-content .kd-about .ka-cta h2,
+html body main .wp-block-post-content .kd-about .ka-cta p{
+  color:#111111!important;
+}
