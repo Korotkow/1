@@ -67,3 +67,14 @@ for p in PAGES:
         fh.write(new)
     print("PORTFOLIO CARDS: 2 cards added to %s" % p)
 print("portfolio cards done")
+
+
+# --- meta description fix for pages missing it (idempotent) ------------------
+# meta_fix_online.py inserts <meta name="description"> into pages that ship
+# with og:description only. Runs on every fix-mirror pass, no-op when done.
+try:
+    _mf = os.path.join("main-repo", "scripts", "meta_fix_online.py")
+    exec(compile(open(_mf, encoding="utf-8").read(), _mf, "exec"),
+         {"__name__": "__main__"})
+except Exception as e:  # noqa: BLE001
+    print("META FIX FAIL: %s" % e)
