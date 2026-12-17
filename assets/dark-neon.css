@@ -200,16 +200,18 @@ footer.wp-block-template-part{background:transparent!important}
    ============================================================ */
 h1,h2,h3,h4,h5,h6{color:#f5f9fe!important}
 h1,h2{letter-spacing:-.02em}
-/* Градиентный заголовок H1 — как на эталонных страницах */
+/* Заголовки H1: высокая контрастность и стабильная читаемость */
 html body h1,
 html body .wp-block-post-title h1,
 html body h1.wp-block-post-title,
 html body h1.wp-block-post-title.wp-block-post-title{
-  background:linear-gradient(90deg,#58a6ff,#39d5e5 55%,#bc8cff)!important;
-  -webkit-background-clip:text!important;
-  background-clip:text!important;
-  color:transparent!important;
-  -webkit-text-fill-color:transparent!important;
+  background:none!important;
+  -webkit-background-clip:initial!important;
+  background-clip:initial!important;
+  color:#f5f9fe!important;
+  -webkit-text-fill-color:#f5f9fe!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
 }
 p,li{color:var(--dn-body,#d5e0ee)}
 a{color:var(--dn-cyan)!important;transition:color .18s ease}
