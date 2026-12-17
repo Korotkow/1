@@ -1,12 +1,8 @@
-# START YOAST BLOCK
-# ---------------------------
 User-agent: *
-Disallow:
-
-Sitemap: https://ipkorotkov.online/sitemap_index.xml
-# ---------------------------
-# END YOAST BLOCK
-
-# Запрет индексации конкретных страниц
 Disallow: /dveri/index.html
 Disallow: /lumiere/index
+Disallow: /author/
+Disallow: /category/
+Disallow: /tag/
+
+Sitemap: https://ipkorotkov.online/sitemap.xml
