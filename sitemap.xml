@@ -16,11 +16,6 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
-		<loc>https://ipkorotkov.online/author/admin/</loc>
-		<lastmod>2026-11-24T22:52:24+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
 		<loc>https://ipkorotkov.online/avtomaticheskoe-formirovanie-excel-otchetov-iz-bazy-dannyh-python/</loc>
 		<lastmod>2026-11-27T14:44:15+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -141,6 +136,11 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/blog/kak-napisat-makros-v-excel/</loc>
+		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/blog/nastrojka-celej-v-yandeks-metriki/</loc>
 		<lastmod>2026-12-07T01:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -173,46 +173,6 @@
 	<url>
 		<loc>https://ipkorotkov.online/blog/zadachi-teryayutsya-v-rabochih-chatah/</loc>
 		<lastmod>2026-12-04T00:00:00+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/%d0%b8%d1%82/</loc>
-		<lastmod>2026-12-02T10:48:31+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/3d-modelirovanie/</loc>
-		<lastmod>2026-11-27T14:42:05+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/dizain-i-kontent/</loc>
-		<lastmod>2026-11-29T11:23:50+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/drony-i-bpla/</loc>
-		<lastmod>2026-12-02T10:48:31+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/mobilnye-prilozheniya/</loc>
-		<lastmod>2026-11-27T18:38:46+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/python-avtomatizaciya/</loc>
-		<lastmod>2026-11-27T14:39:14+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/razrabotka-sajtov-wordpress/</loc>
-		<lastmod>2026-11-27T14:41:59+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
-		<loc>https://ipkorotkov.online/category/servery-vps/</loc>
-		<lastmod>2026-11-28T04:40:35+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -356,11 +316,6 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
-		<loc>https://ipkorotkov.online/tag/%d0%b8%d1%82-%d0%b8%d0%bd%d1%84%d1%80%d0%b0%d1%81%d1%82%d1%80%d1%83%d0%ba%d1%82%d1%83%d1%80%d0%b0/</loc>
-		<lastmod>2026-11-23T08:27:26+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-	<url>
 		<loc>https://ipkorotkov.online/telegram-bot-python-razrabotka-avtomatizaciya/</loc>
 		<lastmod>2026-11-27T14:39:38+00:00</lastmod>
 		<changefreq>weekly</changefreq>
@@ -471,8 +426,13 @@
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
+		<loc>https://ipkorotkov.online/uslugi/parsing-obrabotka-dannyh/tablicy-excel-na-zakaz/</loc>
+		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/</loc>
-		<lastmod>2026-12-15T14:24:00+00:00</lastmod>
+		<lastmod>2026-11-29T12:46:17+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -488,6 +448,11 @@
 	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-na-python/</loc>
 		<lastmod>2026-12-01T12:20:16+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-prodazh/</loc>
+		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -522,7 +487,7 @@
 	</url>
 	<url>
 		<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/rabota-s-api/</loc>
-		<lastmod>2026-12-15T14:22:39+00:00</lastmod>
+		<lastmod>2026-12-06T02:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -578,6 +543,11 @@
 	<url>
 		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/</loc>
 		<lastmod>2026-12-01T13:20:25+00:00</lastmod>
+		<changefreq>weekly</changefreq>
+	</url>
+	<url>
+		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/</loc>
+		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 	<url>
@@ -643,24 +613,6 @@
 	<url>
 		<loc>https://ipkorotkov.online/zashchita-upravleniya-dronom-ot-perekhvata/</loc>
 		<lastmod>2026-11-30T13:29:44+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-\t<url>\n\t\t<loc>https://ipkorotkov.online/uslugi/programmirovanie-avtomatizaciya/avtomatizaciya-prodazh/</loc>\n\t\t<lastmod>2026-12-15T00:00:00+00:00</lastmod>\n\t\t<changefreq>weekly</changefreq>\n\t</url>\n
-	<url>
-		<loc>https://ipkorotkov.online/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/</loc>
-		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-
-	<url>
-		<loc>https://ipkorotkov.online/uslugi/parsing-obrabotka-dannyh/tablicy-excel-na-zakaz/</loc>
-		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
-		<changefreq>weekly</changefreq>
-	</url>
-
-	<url>
-		<loc>https://ipkorotkov.online/blog/kak-napisat-makros-v-excel/</loc>
-		<lastmod>2026-12-15T00:00:00+00:00</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>
 </urlset>
