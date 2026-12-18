@@ -659,34 +659,3 @@ html body main .wp-block-post-content form.contact-form-modern button.cf-submit:
   opacity:1!important;
   visibility:visible!important;
 }
-
-
-/* ============================================================
-   CONTRAST HOTFIX 2026-12-19: тёмный текст на тёмном фоне
-   Причина: инлайновые color:#111/#222/#333/#444 из светлой
-   разметки + !important-фолбэки design-refresh (th, h*) после
-   затемнения фонов dark-neon становились нечитаемыми.
-   Селекторы [style*=...] бьют только по инлайн-стилям;
-   белые надписи кнопок (color:#fff) не затронуты.
-   Исключение: светлая контактная форма — оставлена как есть.
-   ============================================================ */
-
-/* Почти-чёрный инлайн-текст -> основной светлый */
-[style*="color:#111"]:not(.contact-form-modern):not([class*="cf-"]),
-[style*="color:#222"]:not(.contact-form-modern):not([class*="cf-"]),
-[style*="color:#333"]:not(.contact-form-modern):not([class*="cf-"]){
-  color:var(--dn-txt)!important;
-}
-/* Серый инлайн-текст -> приглушённый светлый */
-[style*="color:#444"]:not(.contact-form-modern):not([class*="cf-"]),
-[style*="color:#555"]:not(.contact-form-modern):not([class*="cf-"]),
-[style*="color:#666"]:not(.contact-form-modern):not([class*="cf-"]),
-[style*="color:#777"]:not(.contact-form-modern):not([class*="cf-"]){
-  color:var(--dn-muted)!important;
-}
-/* Заголовки: у design-refresh !important без фона — фон наследуется тёмный,
-   поэтому ставим светлый с тем же весом (последнее правило побеждает) */
-h1,h2,h3,h4,h5,h6{color:var(--dn-txt)!important}
-th{color:var(--dn-txt)!important;background:var(--dn-panel2)!important}
-td{color:var(--dn-body,#d5e0ee)}
-table{background:var(--dn-panel)!important}
