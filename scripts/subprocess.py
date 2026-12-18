@@ -1,10 +1,27 @@
-"""Thin shim around stdlib subprocess for fix_mirror.py runs.
+"""Startup hook for fix_mirror.py runs.
 
-Delays the service-page CTA fix (svc_cta_fix) until fix_mirror.py finished
-appending its per-run post-CTA blocks, so the cleanup sees them. Trigger:
-the final `git rm -r --cached main-repo` call of fix_mirror.py.
+fix_mirror.py imports `subprocess` at startup; because sys.path[0] is the
+script directory, this shim module is loaded instead. It does NOT intercept
+subprocess calls (unreliable across Python versions): instead it registers
+an atexit hook that runs svc_cta_fix AFTER fix_mirror.py finishes, so the
+article-CTA cleanup sees the sections the post-CTA block just appended.
 """
+import atexit
 import sys as _sys
+
+_fired = [False]
+
+
+def _run_svc():
+    if _fired[0]:
+        return
+    _fired[0] = True
+    try:
+        import svc_cta_fix
+    except Exception as _e:  # noqa: BLE001
+        print("SVC FIX FAIL: %r" % _e)
+        raise
+
 
 _saved = _sys.path[0]
 try:
@@ -14,15 +31,4 @@ try:
 finally:
     _sys.path[0] = _saved
 globals().update({k: getattr(_real, k) for k in dir(_real) if not k.startswith("__")})
-
-def run(*args, **kwargs):
-    res = _real.run(*args, **kwargs)
-    if (args and list(args[0]) == ["git", "rm", "-r", "--cached", "main-repo"]
-            and not getattr(run, "_fired", False)):
-        run._fired = True
-        try:
-            import svc_cta_fix
-        except Exception as _e:  # noqa: BLE001
-            print("SVC FIX FAIL: %r" % _e)
-            raise
-    return res
+atexit.register(_run_svc)
