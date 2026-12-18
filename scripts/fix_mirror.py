@@ -27,11 +27,11 @@ Fixes:
     /uslugi/<slug>/ links inside posts to the closest live services page,
     and appends a small CTA block to posts whose <main> has no live services
     link (matched by post slug, idempotent).
-11. Repairs an escaped literal "\n" (backslash + n) that 114 of the scraped
+11. Repairs an escaped literal "\\n" (backslash + n) that 114 of the scraped
     pages carry between the closing Yandex.Metrika comment and </head>.
     A text node in <head> makes the browser switch into body early, so the
-    characters "\n" are rendered as visible text above the header.
-    Only that exact pattern is touched; "\n" inside <code> listings of posts
+    characters "\\n" are rendered as visible text above the header.
+    Only that exact pattern is touched; "\\n" inside <code> listings of posts
     is legit source code and must not be modified.
 12. WP detox (18.12): strips the remaining WordPress-only machinery from
     every page — dead comment forms (wp-comments-post.php), the Jetpack form
