@@ -276,7 +276,7 @@ for f in html_files:
         continue
     with open(f, encoding="utf-8", errors="replace") as fh:
         s = fh.read()
-    refs = re.findall(r'(?:src|href)=["\']([^"\']+)['", s)
+    refs = re.findall(r'(?:src|href)=["\']([^"\']+)["\']', s)
     refs += RE_CSS_URL.findall(s)
     for u in refs:
         u = urllib.parse.unquote(u)
