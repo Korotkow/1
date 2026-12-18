@@ -27,11 +27,11 @@ Fixes:
     /uslugi/<slug>/ links inside posts to the closest live services page,
     and appends a small CTA block to posts whose <main> has no live services
     link (matched by post slug, idempotent).
-11. Repairs an escaped literal "\\n" (backslash + n) that 114 of the scraped
+11. Repairs an escaped literal "\n" (backslash + n) that 114 of the scraped
     pages carry between the closing Yandex.Metrika comment and </head>.
     A text node in <head> makes the browser switch into body early, so the
-    characters "\\n" are rendered as visible text above the header.
-    Only that exact pattern is touched; "\\n" inside <code> listings of posts
+    characters "\n" are rendered as visible text above the header.
+    Only that exact pattern is touched; "\n" inside <code> listings of posts
     is legit source code and must not be modified.
 12. WP detox (18.12): strips the remaining WordPress-only machinery from
     every page — dead comment forms (wp-comments-post.php), the Jetpack form
@@ -74,7 +74,7 @@ RE_STYLE_PLUGIN = re.compile(
     r"<style\b[^>]*\bsiteleads[^>]*>.*?</style>\s*", re.I | re.S
 )
 RE_CSS_URL = re.compile(
-    r"url\(\s*[\"']?(https://ipkorotkov\.online/[^)\"']+)[\"']?\s*\)"
+    r"url\(\s*[\"']?(https://ipkorotkov\.online/[^)\"]+)[\"']?\s*\)"
 )
 
 # Jetpack contact form is backend-only: on the static mirror POST returns 405.
@@ -137,7 +137,7 @@ def _div_end(s, start):
 RE_JP_FORM_SHELL = re.compile(r"<div[^>]*data-test=['\"]contact-form['\"][^>]*>")
 RE_WP_COMMENTS_BLOCK = re.compile(r"<div[^>]*\bwp-block-comments(?:\s|['\"]),?[^>]*>")
 RE_WP_GENERATOR = re.compile(
-    r"<meta name=['\"]generator['\"] content=['\"](?:WordPress|Site Kit by Google)[^'\"]*['\"]\s*/?>\s*",
+    r"<meta name=['\"]generator['\"] content=['\"](?:WordPress|Site Kit by Google)['\"][^>]*>\s*",
     re.I,
 )
 RE_SHORTLINK = re.compile(r"<link[^>]*rel=['\"]shortlink['\"][^>]*>\s*", re.I)
@@ -455,6 +455,10 @@ if os.path.exists("post-sitemap.xml"):
             if not os.path.isfile(path):
                 continue
         slug = path.rsplit("/", 1)[-1].replace("index.html", "").strip("/")
+        # Service pages themselves never get the article CTA (svc_cta_fix
+        # manages their blocks); skipping avoids add/remove ping-pong.
+        if path.startswith("uslugi/"):
+            continue
         with open(path, encoding="utf-8", errors="replace") as fh:
             s = fh.read()
         n_broken = 0
