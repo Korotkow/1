@@ -582,3 +582,62 @@ html body main .wp-block-post-content .kd-about .ka-cta h2,
 html body main .wp-block-post-content .kd-about .ka-cta p{
   color:#111111!important;
 }
+
+
+/* CONTACT FORM FIX 2026-12-18:
+   The modern contact form is intentionally light. Exclude it from the
+   global dark-form/button rules above, which otherwise make its labels,
+   placeholders and submit button low-contrast. */
+html body main .wp-block-post-content .contact-form-modern{
+  background:#fff!important;
+  color:#202b38!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-field label{
+  color:#33465b!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-subtitle{
+  color:#667487!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-hint{
+  color:#7a8795!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-privacy{
+  color:#687789!important;
+}
+html body main .wp-block-post-content .contact-form-modern ::placeholder{
+  color:#7b8794!important;
+  opacity:1!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-field input[type="text"],
+html body main .wp-block-post-content .contact-form-modern .cf-field input[type="email"],
+html body main .wp-block-post-content .contact-form-modern .cf-field input[type="tel"],
+html body main .wp-block-post-content .contact-form-modern .cf-field textarea{
+  background:#f9fbfd!important;
+  border:1px solid #d7e0e9!important;
+  color:#182a3d!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-field input:focus,
+html body main .wp-block-post-content .contact-form-modern .cf-field textarea:focus{
+  background:#fff!important;
+  border-color:#2878b8!important;
+  box-shadow:0 0 0 3px rgba(40,120,184,.13)!important;
+}
+html body main .wp-block-post-content .contact-form-modern .cf-upload{
+  background:#f8fbfe!important;
+  border:1px dashed #b9c9d8!important;
+  color:#53677b!important;
+}
+html body main .wp-block-post-content .contact-form-modern button.cf-submit{
+  background:#1769aa!important;
+  color:#fff!important;
+  border:0!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+  font-weight:700!important;
+}
+html body main .wp-block-post-content .contact-form-modern button.cf-submit:hover{
+  background:#105487!important;
+  color:#fff!important;
+  transform:translateY(-1px);
+  box-shadow:none!important;
+}
