@@ -4,7 +4,8 @@ Runs at the end of fix_mirror.py (triggered from the subprocess shim when
 the final `git rm -r --cached main-repo` call happens). Uses the globals
 of fix_mirror.py (html_files, RE_MAIN_BLOCK, BASE, urllib, re, os).
 
-1. Pages under /uslugi/ (from post-sitemap.xml) get:
+1. Pages under /uslugi/ (from post-sitemap.xml AND page-sitemap.xml,
+   deduplicated) get:
    - an early CTA right after the intro paragraph (visible without scroll);
    - a mid-page CTA before the h2 closest to the middle of the content.
    Idempotent: markers class="ipk-cta-early" / class="ipk-cta-mid".
@@ -35,12 +36,14 @@ RE_ART_CTA = re.compile(
 RE_FIRST_P = re.compile('<p class="wp-block-paragraph"' + BS + 's?[^>]*>.*?</p>', re.S)
 RE_H2 = re.compile('<h2 class="wp-block-heading"')
 
+
 def _svc_cta(kind, text):
     return (
         '<section class="ipk-cta-%s" style="margin-top:2rem;padding:1rem 1.25rem;'
         'border:1px solid #cfd8dc;border-radius:12px;">'
         '<p style="margin:0;">%s</p></section>' + NL
     ) % (kind, text)
+
 
 SVC_CTA_EARLY = (
     '<strong>Нужна помощь с этой задачей?</strong> Опишите её через '
@@ -54,6 +57,7 @@ SVC_CTA_MID = (
     '<a href="https://t.me/+79641519362">Telegram</a> — разберём ситуацию и '
     'согласуем объём работ до старта.'
 )
+
 
 def patch_service_page(s):
     notes = []
@@ -89,6 +93,7 @@ def patch_service_page(s):
             notes.append('mid=NO_H2')
     return s, notes
 
+
 def dedup_article_cta(s):
     hits = list(RE_ART_CTA.finditer(s))
     if len(hits) > 1:
@@ -101,35 +106,37 @@ def dedup_article_cta(s):
         return ''.join(out), len(hits) - 1
     return s, 0
 
+
 svc_added = svc_skipped = svc_rm_cta = dedup_pages = dedup_removed = 0
 svc_notes = {}
-if os.path.exists("post-sitemap.xml"):
-    svc_urls = [
-        u.strip()
-        for u in re.findall(r"<loc>([^<]+)</loc>", open("post-sitemap.xml", encoding="utf-8").read())
-        if "/uslugi/" in u
-    ]
-    for u in svc_urls:
-        path = urllib.parse.unquote(u[len(BASE):].lstrip("/"))
+locs = []
+for sm_name in ("post-sitemap.xml", "page-sitemap.xml"):
+    if os.path.exists(sm_name):
+        with open(sm_name, encoding="utf-8") as fh:
+            locs += re.findall(r"<loc>([^<]+)</loc>", fh.read())
+svc_urls = sorted({u.strip() for u in locs if "/uslugi/" in u})
+print("SVC CTA: service urls in sitemaps: %d" % len(svc_urls))
+for u in svc_urls:
+    path = urllib.parse.unquote(u[len(BASE):].lstrip("/"))
+    if not os.path.isfile(path):
+        path = path.rstrip("/") + "/index.html"
         if not os.path.isfile(path):
-            path = path.rstrip("/") + "/index.html"
-            if not os.path.isfile(path):
-                print("SVC CTA: file not found for %s" % u)
-                svc_skipped += 1
-                continue
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            s = fh.read()
-        new, notes = patch_service_page(s)
-        if new != s:
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(new)
-            svc_added += 1
-        else:
+            print("SVC CTA: file not found for %s" % u)
             svc_skipped += 1
-        svc_notes[path] = notes
-        for n in notes:
-            if n.startswith('rm_cta='):
-                svc_rm_cta += int(n.split('=')[1])
+            continue
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        s = fh.read()
+    new, notes = patch_service_page(s)
+    if new != s:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(new)
+        svc_added += 1
+    else:
+        svc_skipped += 1
+    svc_notes[path] = notes
+    for n in notes:
+        if n.startswith('rm_cta='):
+            svc_rm_cta += int(n.split('=')[1])
 
 for f in html_files:
     if not os.path.isfile(f):
