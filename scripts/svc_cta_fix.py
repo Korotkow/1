@@ -7,8 +7,13 @@ of fix_mirror.py (html_files, RE_MAIN_BLOCK, BASE, urllib, re, os).
 1. Pages under /uslugi/ (from post-sitemap.xml AND page-sitemap.xml,
    deduplicated) get:
    - an early CTA right after the intro paragraph (visible without scroll);
-   - a mid-page CTA before the h2 closest to the middle of the content.
+   - a mid-page CTA before the h2 closest to the middle of the content; on
+     pages without any h2 the mid CTA is placed before the last </p> in
+     <main> instead.
    Idempotent: markers class="ipk-cta-early" / class="ipk-cta-mid".
+   The early CTA links to /uslugi/, so the post-CTA block of fix_mirror.py
+   treats these pages as already anchored and does not append its own
+   article-CTA section.
 2. The "Нужна помощь по теме статьи?" sections appended by the post-CTA
    block of fix_mirror.py on every run are removed from service pages
    entirely (they are article-only) and de-duplicated elsewhere (only the
@@ -47,7 +52,8 @@ def _svc_cta(kind, text):
 
 SVC_CTA_EARLY = (
     '<strong>Нужна помощь с этой задачей?</strong> Опишите её через '
-    '<a href="/contacts/#order-form">форму заявки</a> или '
+    '<a href="/contacts/#order-form">форму заявки</a>, в разделе '
+    '<a href="/uslugi/">услуг</a> или '
     '<a href="https://t.me/+79641519362">напишите в Telegram</a> — '
     'отвечу с объёмом работ, сроками и стоимостью до старта.'
 )
@@ -90,7 +96,12 @@ def patch_service_page(s):
             s = s[:target] + NL + _svc_cta('mid', SVC_CTA_MID) + s[target:]
             notes.append('mid=1')
         else:
-            notes.append('mid=NO_H2')
+            lp = s.rfind('</p>', m_start, m_end)
+            if lp == -1 or lp < m_start:
+                notes.append('mid=NO_H2')
+            else:
+                s = s[:lp] + NL + _svc_cta('mid', SVC_CTA_MID) + s[lp:]
+                notes.append('mid=fallback')
     return s, notes
 
 
