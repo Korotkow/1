@@ -214,9 +214,9 @@ html body h1.wp-block-post-title.wp-block-post-title{
   text-shadow:0 1px 2px rgba(23,33,46,.12);
 }
 p,li{color:var(--dn-body,#33455c)}
-a{color:var(--dn-cyan)!important;transition:color .18s ease}
-a:hover{color:var(--dn-lime)!important}
-strong,b{color:#17212e!important}
+a{color:var(--dn-cyan);transition:color .18s ease}
+a:hover{color:var(--dn-lime)}
+strong,b{color:#17212e}
 hr,.wp-block-separator{
   border:none!important;
   border-top:1px solid var(--dn-line-soft)!important;
@@ -500,7 +500,7 @@ html body .wp-block-post-date{
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
 
 /* ABOUT FIX 1212 */
-.kd-about .ka-sub{color:#fff!important}
+.kd-about .ka-sub{color:#33455c!important}
 .kd-about .ka-card h3{color:#17212e!important}
 
 /* Акцентные подписи Gutenberg: не оставляем тёмно-синий текст на тёмных карточках */
