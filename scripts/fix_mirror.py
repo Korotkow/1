@@ -33,6 +33,13 @@ Fixes:
     characters "\\n" are rendered as visible text above the header.
     Only that exact pattern is touched; "\\n" inside <code> listings of posts
     is legit source code and must not be modified.
+12. WP detox (18.12): strips the remaining WordPress-only machinery from
+    every page — dead comment forms (wp-comments-post.php), the Jetpack form
+    shell on /contacts/ (keeps the modern FormSubmit form), the admin-ajax
+    config script, wp-emoji loader, Contact Form 7 tags, WP/Site Kit
+    generator metas, shortlink, Jetpack stats CSS and, when no page uses
+    their classes, the Yandex Zen widget CSS links; deletes the orphaned
+    plugin files from gh-pages.
 """
 import glob
 import json
@@ -106,6 +113,154 @@ RE_HEAD_LIT_NEWLINE = re.compile(
     r"(<!-- /Yandex\.Metrika counter -->)\\n+(</head>)"
 )
 
+# --- item 12: WP detox ------------------------------------------------------
+# Static pages must carry no WordPress-only machinery: emoji loader,
+# Contact Form 7 (backend-only), the dead Jetpack form shell, comment forms
+# posting to wp-comments-post.php, and WP/Site Kit generator metas.
+# Theme fonts, core interactivity JS (the menu), wp-content/uploads,
+# inline theme styles, Metrika/GA and the AdSense metas are NOT touched.
+
+
+def _div_end(s, start):
+    """Index right after the </div> that closes the <div ...> at `start`."""
+    depth = 0
+    for m in re.finditer(r"<(/?)div\b[^>]*>", s[start:]):
+        if m.group(1):
+            depth -= 1
+            if depth == 0:
+                return start + m.end()
+        else:
+            depth += 1
+    return -1
+
+
+RE_JP_FORM_SHELL = re.compile(r"<div[^>]*data-test=['\"]contact-form['\"][^>]*>")
+RE_WP_COMMENTS_BLOCK = re.compile(r"<div[^>]*\bwp-block-comments(?:\s|['\"]),?[^>]*>")
+RE_WP_GENERATOR = re.compile(
+    r"<meta name=['\"]generator['\"] content=['\"](?:WordPress|Site Kit by Google)[^'\"]*['\"]\s*/?>\s*",
+    re.I,
+)
+RE_SHORTLINK = re.compile(r"<link[^>]*rel=['\"]shortlink['\"][^>]*>\s*", re.I)
+RE_RSS_FEED_LINK = re.compile(
+    r"<link\b[^>]*\brel=['\"]alternate['\"][^>]*>\s*", re.I
+)
+
+
+def _is_rss_alternate(m):
+    tag = m.group(0)
+    if "application/rss+xml" not in tag and "application/atom+xml" not in tag:
+        return False
+    if "/feed/" not in tag:
+        return False
+    return True
+RE_EMOJI_STYLE = re.compile(
+    r"<style id=['\"]wp-emoji-styles-inline-css['\"][^>]*>.*?</style>\s*", re.I | re.S
+)
+RE_EMOJI_JSON = re.compile(
+    r"<script id=['\"]wp-emoji-settings['\"][^>]*>.*?</script>\s*", re.I | re.S
+)
+RE_EMOJI_MODULE = re.compile(
+    r"<script type=['\"]module['\"]>(?:(?!</script>).)*?wp-emoji-settings(?:(?!</script>).)*?</script>\s*",
+    re.I | re.S,
+)
+RE_CF7_SCRIPT = re.compile(
+    r"<script\b[^>]*\b(?:contact-form-7|swv-js)\b[^>]*>.*?</script>\s*", re.I | re.S
+)
+RE_CF7_LINK = re.compile(r"<link\b[^>]*\bcontact-form-7\b[^>]*>\s*", re.I)
+RE_ADMIN_AJAX_CFG = re.compile(
+    r"<script\b(?:(?!</script>).)*?['\"]admin_ajax_url['\"](?:(?!</script>).)*?</script>\s*",
+    re.I | re.S,
+)
+RE_COMMENT_REPLY_JS = re.compile(
+    r"<script\b[^>]*\bid=['\"]comment-reply-js['\"][^>]*></script>\s*", re.I
+)
+RE_JP_STYLE = re.compile(
+    r"<style id=['\"]jetpack-[\w-]*-inline-css['\"][^>]*>.*?</style>\s*", re.I | re.S
+)
+RE_ZEN_CSS_LINK = re.compile(r"<link[^>]*widget-for-yandex-zen[^>]*>\s*", re.I)
+RE_PROZEN_CSS_LINK = re.compile(r"<link[^>]*prozen-integration-for-dzen[^>]*>\s*", re.I)
+
+DZEN_CLASSES = [
+    "dzen-card", "dzen-image", "dzen-overlay", "dzen-logo", "dzen-text", "zenimage",
+    "prozen-dzen-card", "prozen-dzen-block", "is-provider-prozen",
+]
+
+
+def _strip_jp_form_shell(s):
+    """On /contacts/: unwrap the dead Jetpack form container and keep the
+    modern <style>+<form id="order-form"> that install_contact_form.py
+    injected INSIDE it. Idempotent: no shell -> no change."""
+    m = RE_JP_FORM_SHELL.search(s)
+    if not m:
+        return s, 0
+    end = _div_end(s, m.start())
+    if end == -1:
+        return s, 0
+    block = s[m.start():end]
+    inner = block[len(m.group(0)):-len("</div>")]
+    istyle = inner.find("<style>")
+    iform = inner.find("<form ")
+    iend = inner.find("</form>")
+    if istyle == -1 or iform == -1 or iend == -1 or iend < iform:
+        return s, 0
+    keep = inner[istyle:iend + len("</form>")]
+    if "contact-form-modern" not in keep:
+        return s, 0
+    return s[:m.start()] + keep + s[end:], 1
+
+
+def _strip_comments_block(s):
+    """Remove the whole WP comments block (heading + comment form posting to
+    the dead wp-comments-post.php). Balanced-div removal; post navigation
+    living in the same wrapper div is NOT touched. Idempotent."""
+    removed = 0
+    for _ in range(3):
+        m = RE_WP_COMMENTS_BLOCK.search(s)
+        if not m:
+            break
+        end = _div_end(s, m.start())
+        if end == -1:
+            break
+        s = s[:m.start()] + s[end:]
+        removed += 1
+    return s, removed
+
+
+def wp_detox(s, keep_dzen_css):
+    """Strip WP-only machinery from one page. Returns (s, counters)."""
+    c = {"jp_shell": 0, "comments": 0, "cf7": 0, "emoji": 0, "meta": 0, "other": 0}
+    s, c["jp_shell"] = _strip_jp_form_shell(s)
+    s, c["comments"] = _strip_comments_block(s)
+    s, n = RE_ADMIN_AJAX_CFG.subn("", s)
+    c["other"] += n
+    s, n = RE_EMOJI_STYLE.subn("", s)
+    c["emoji"] += n
+    s, n = RE_EMOJI_JSON.subn("", s)
+    c["emoji"] += n
+    s, n = RE_EMOJI_MODULE.subn("", s)
+    c["emoji"] += n
+    s, n = RE_CF7_SCRIPT.subn("", s)
+    c["cf7"] += n
+    s, n = RE_CF7_LINK.subn("", s)
+    c["cf7"] += n
+    s, n = RE_COMMENT_REPLY_JS.subn("", s)
+    c["cf7"] += n
+    s, n = RE_WP_GENERATOR.subn("", s)
+    c["meta"] += n
+    s, n = RE_SHORTLINK.subn("", s)
+    c["meta"] += n
+    s, n = RE_JP_STYLE.subn("", s)
+    c["other"] += n
+    if not keep_dzen_css:
+        s, n = RE_ZEN_CSS_LINK.subn("", s)
+        c["other"] += n
+        s, n = RE_PROZEN_CSS_LINK.subn("", s)
+        c["other"] += n
+    s, n = RE_RSS_FEED_LINK.subn(lambda m: "" if _is_rss_alternate(m) else m.group(0), s)
+    c["other"] += n
+    return s, c
+
+
 # (source URL, destination path inside gh-pages)
 DOWNLOADS = [
     ("https://core.svn.wordpress.org/trunk/wp-includes/js/dist/hooks.min.js",
@@ -127,9 +282,6 @@ DOWNLOADS = [
 SUB_SITEMAPS = [
     "page-sitemap.xml",
     "post-sitemap.xml",
-    "category-sitemap.xml",
-    "author-sitemap.xml",
-    "post_tag-sitemap.xml",
 ]
 
 html_files = sorted(
@@ -138,7 +290,22 @@ html_files = sorted(
 )
 
 nav_stats = {}
+detox_stats = {}
 head_lit_fixed = 0
+# WP detox: the Yandex Zen widget CSS files are removed from gh-pages only
+# if NO page uses their classes (keep_dzen_css=True when usage is found).
+keep_dzen_css = False
+for _f in html_files:
+    try:
+        _t = open(_f, encoding="utf-8", errors="replace").read()
+    except OSError:
+        continue
+    if any(
+        re.search(r"class=['\"].*?\b" + re.escape(_c) + r"\b", _t)
+        for _c in DZEN_CLASSES
+    ):
+        keep_dzen_css = True
+        break
 link_removed = 0
 script_removed = 0
 form_replaced = 0
@@ -162,6 +329,10 @@ for f in html_files:
     s, n6 = RE_JP_TAG.subn("", s)
     s, n7 = RE_JP_SCRIPT.subn("", s)
     s, n8 = RE_JP_STATS_BARE.subn("", s)
+    s, dc = wp_detox(s, keep_dzen_css)
+    for k, v in dc.items():
+        if v:
+            detox_stats[k] = detox_stats.get(k, 0) + v
     s, n_head_lit = RE_HEAD_LIT_NEWLINE.subn(r"\1\n\2", s)
     head_lit_fixed += n_head_lit
     form_replaced += n5
@@ -181,6 +352,39 @@ print("Plugin script/style tags removed: %d" % script_removed)
 print("Jetpack forms replaced with contacts note: %d" % form_replaced)
 print("Jetpack form tags removed: %d" % jp_tag_removed)
 print("Escaped literal \\n before </head> repaired: %d" % head_lit_fixed)
+print("WP detox — Jetpack form shells unwrapped: %d (comments blocks removed: %d)"
+      % (detox_stats.get("jp_shell", 0), detox_stats.get("comments", 0)))
+print("WP detox — CF7 tags: %d, emoji: %d, generator/shortlink metas: %d, other: %d"
+      % (detox_stats.get("cf7", 0), detox_stats.get("emoji", 0),
+         detox_stats.get("meta", 0), detox_stats.get("other", 0)))
+
+# --- WP detox: delete orphaned plugin/theme files -------------------------
+DETOX_DELETE = [
+    "wp-content/plugins/contact-form-7/includes/css/styles.css",
+    "wp-content/plugins/contact-form-7/includes/js/index.js",
+    "wp-content/plugins/contact-form-7/includes/swv/js/index.js",
+    "wp-includes/js/comment-reply.min.js",
+    "wp-includes/js/wp-emoji-release.min.js",
+    "author/admin/index.html",
+]
+if not keep_dzen_css:
+    DETOX_DELETE += [
+        "wp-content/plugins/widget-for-yandex-zen/css/widget-for-yandex-zen.css",
+        "wp-content/plugins/prozen-integration-for-dzen/assets/dzen-cards.css",
+    ]
+for rel in DETOX_DELETE:
+    if os.path.isfile(rel):
+        os.remove(rel)
+        print("DETOX DELETED %s" % rel)
+    else:
+        print("DETOX delete skip (missing): %s" % rel)
+    d = os.path.dirname(rel)
+    while d and d not in (".", "/", ""):
+        try:
+            os.rmdir(d)
+        except OSError:
+            break
+        d = os.path.dirname(d)
 
 # --- posts without services links: add a CTA block -----------------------
 # Anchors each blog post to the matching services page, so readers can go
@@ -211,6 +415,24 @@ BROKEN_USLUG_MAP = {
 }
 RE_MAIN_BLOCK = re.compile(r"<main\b.*?</main>", re.S)
 RE_USLUG_REF = re.compile(r"/uslugi/([a-z0-9-]+)/")
+CTA_RE = re.compile(
+    r'<section style="margin-top:2rem;padding:1rem 1\.25rem;'
+    r'border:1px solid #cfd8dc;border-radius:12px;">.*?</section>\s*', re.S
+)
+
+
+def _dedupe_cta(main_txt):
+    """Keep only the first CTA block; return (text, removed_count)."""
+    blocks = list(CTA_RE.finditer(main_txt))
+    if len(blocks) <= 1:
+        return main_txt, 0
+    out = main_txt[:blocks[0].start()] + blocks[0].group(0)
+    prev_end = blocks[0].end()
+    for m in blocks[1:]:
+        out += main_txt[prev_end:m.start()]
+        prev_end = m.end()
+    out += main_txt[prev_end:]
+    return out, len(blocks) - 1
 
 def uslug_match(slug):
     for pat, uslug_slug, title in USLUG_SERVICES:
@@ -219,6 +441,7 @@ def uslug_match(slug):
     return USLUG_DEFAULT
 
 cta_added = cta_skipped = 0
+cta_deduped = 0
 broken_fixed = 0
 if os.path.exists("post-sitemap.xml"):
     post_urls = [
@@ -240,6 +463,18 @@ if os.path.exists("post-sitemap.xml"):
             s = s.replace("/uslugi/%s/" % old_slug, "/uslugi/%s/" % target)
         broken_fixed += n_broken
         m = RE_MAIN_BLOCK.search(s)
+        n_dup_file = 0
+        if m:
+            main_txt, n_dup_file = _dedupe_cta(m.group(0))
+            if n_dup_file:
+                s = s[:m.start()] + main_txt + s[m.end():]
+                m = RE_MAIN_BLOCK.search(s)
+                cta_deduped += n_dup_file
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(s)
+        if "Нужна помощь по теме статьи?" in (m.group(0) if m else ""):
+            cta_skipped += 1
+            continue
         ref_slugs = set(RE_USLUG_REF.findall(m.group(0))) if m else set()
         if not m or not (ref_slugs & USLUG_VALID):
             cta_skipped += 1
@@ -261,303 +496,10 @@ if os.path.exists("post-sitemap.xml"):
             fh.write(s)
         cta_added += 1
 print("Posts CTA services blocks added: %d (skipped: %d)" % (cta_added, cta_skipped))
+print("CTA blocks deduplicated: %d" % cta_deduped)
 print("Broken /uslugi/ links redirected: %d" % broken_fixed)
 
-# --- sitemap_index.xml + rebuilt sitemap.xml -----------------------------
-pairs = []
-for name in SUB_SITEMAPS:
-    if not os.path.exists(name):
-        print("WARN: missing sub-sitemap %s" % name)
-        continue
-    with open(name, encoding="utf-8") as fh:
-        txt = fh.read()
-    for loc, lastmod in re.findall(
-        r"<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]*)</lastmod>)?", txt
-    ):
-        pairs.append((loc.strip(), (lastmod or "").strip()))
 
-union = {}
-for loc, lastmod in pairs:
-    if loc in union:
-        if lastmod > union[loc]:
-            union[loc] = lastmod
-    else:
-        union[loc] = lastmod
-
-# make sure portfolio is present in page-sitemap.xml
-if os.path.exists("page-sitemap.xml") and "/portfolio/" not in open("page-sitemap.xml", encoding="utf-8").read():
-    ps = open("page-sitemap.xml", encoding="utf-8").read()
-    ps = ps.replace("</urlset>", "\t<url><loc>%s/portfolio/</loc><lastmod>2026-12-03T04:12:00+00:00</lastmod></url>\n</urlset>" % BASE)
-    open("page-sitemap.xml", "w", encoding="utf-8").write(ps)
-    union[BASE + "/portfolio/"] = "2026-12-03T04:12:00+00:00"
-    print("Added /portfolio/ to page-sitemap.xml")
-
-index_xml = (
-    '<?xml version="1.0" encoding="UTF-8"?>\n'
-    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(
-        "\t<sitemap><loc>%s/%s</loc></sitemap>\n" % (BASE, name) for name in SUB_SITEMAPS if os.path.exists(name)
-    )
-    + "</sitemapindex>\n"
-)
-open("sitemap_index.xml", "w", encoding="utf-8").write(index_xml)
-print("sitemap_index.xml written")
-
-def order_key(loc):
-    return (loc != BASE + "/", loc)
-
-sorted_locs = sorted(union.keys(), key=order_key)
-url_xml = []
-for loc in sorted_locs:
-    lm = union.get(loc) or "2026-12-03T04:12:00+00:00"
-    url_xml.append("\t<url>\n\t\t<loc>%s</loc>\n\t\t<lastmod>%s</lastmod>\n\t\t<changefreq>weekly</changefreq>\n\t</url>\n" % (loc, lm))
-sitemap_xml = (
-    '<?xml version="1.0" encoding="UTF-8"?>\n'
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(url_xml)
-    + "</urlset>\n"
-)
-open("sitemap.xml", "w", encoding="utf-8").write(sitemap_xml)
-print("sitemap.xml rewritten: %d urls" % len(sorted_locs))
-
-# --- download missing assets ---------------------------------------------
-for url, rel in DOWNLOADS:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
-        data = urllib.request.urlopen(req, timeout=60).read()
-        os.makedirs(os.path.dirname(rel), exist_ok=True)
-        with open(rel, "wb") as fh:
-            fh.write(data)
-        print("FETCHED %s (%d bytes)" % (rel, len(data)))
-    except Exception as e:  # noqa: BLE001
-        print("FETCH FAIL %s -> %s" % (url, e))
-
-# --- regenerate missing WP image sizes (srcset variants) -----------------
-try:
-    from PIL import Image
-except ImportError:
-    Image = None
-    for args in (["pillow"], ["--break-system-packages", "pillow"]):
-        p = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet"] + args,
-                           capture_output=True, text=True)
-        if p.returncode == 0:
-            try:
-                from PIL import Image
-                break
-            except ImportError:
-                continue
-        print("PIP FAIL %s: %s" % (" ".join(args),
-                                    (p.stderr or p.stdout).strip().splitlines()[:2]))
-    if Image is None:
-        a = subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "python3-pil"],
-                           capture_output=True, text=True)
-        print("APT python3-pil rc=%s" % a.returncode)
-        try:
-            from PIL import Image
-        except ImportError:
-            pass
-    if Image is None:
-        print("NO IMAGE TOOLKIT: PIL unavailable, convert=%s" % shutil.which("convert"))
-
-UP_RE = re.compile(
-    r"https://ipkorotkov\.online/wp-content/uploads/[^\s\"'<>)<]+\.(?:jpe?g|png|webp|gif)",
-    re.I,
-)
-SIZE_RE = re.compile(r"^(.+)-(\d+)x(\d+)\.(\w{3,4})$")
-
-
-def _gen_image(src_p, dst_p, w, h, crop=False):
-    """Resize src to (w, h); Pillow first, ImageMagick fallback."""
-    if Image is not None:
-        try:
-            img = Image.open(src_p)
-            if dst_p.lower().endswith((".jpg", ".jpeg")):
-                img = img.convert("RGB")
-            if crop:
-                sw, sh = img.size
-                tr = w / h
-                if sw / sh > tr:
-                    nw = int(sh * tr)
-                    left = (sw - nw) // 2
-                    img = img.crop((left, 0, left + nw, sh))
-                else:
-                    nh = int(sw / tr)
-                    top = (sh - nh) // 2
-                    img = img.crop((0, top, sw, top + nh))
-            img = img.resize((w, h), Image.LANCZOS)
-            os.makedirs(os.path.dirname(dst_p), exist_ok=True)
-            if dst_p.lower().endswith((".jpg", ".jpeg")):
-                img.save(dst_p, "JPEG", quality=82, optimize=True)
-            elif dst_p.lower().endswith(".png"):
-                img.save(dst_p, "PNG", optimize=True)
-            else:
-                img.save(dst_p)
-            return True
-        except Exception as e:  # noqa: BLE001
-            print("IMG PIL FAIL %s: %s" % (dst_p, e))
-    magick = shutil.which("magick") or shutil.which("convert")
-    if not magick:
-        return False
-    os.makedirs(os.path.dirname(dst_p), exist_ok=True)
-    cmd = [magick, src_p]
-    if crop:
-        cmd += ["-resize", "%dx%d^" % (w, h), "-gravity", "center",
-                "-extent", "%dx%d" % (w, h)]
-    else:
-        cmd += ["-resize", "%dx%d!" % (w, h)]
-    if dst_p.lower().endswith((".jpg", ".jpeg")):
-        cmd += ["-quality", "82"]
-    cmd += [dst_p]
-    try:
-        subprocess.run(cmd, check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return True
-    except Exception as e:  # noqa: BLE001
-        print("IMG IM FAIL %s: %s" % (dst_p, e))
-        return False
-
-
-up_urls = set()
-for f in html_files:
-    if not os.path.isfile(f):
-        continue
-    with open(f, encoding="utf-8", errors="replace") as fh:
-        up_urls.update(UP_RE.findall(fh.read()))
-
-
-def _img_area(pth):
-    if Image is None:
-        return 0
-    try:
-        with Image.open(pth) as im:
-            return im.width * im.height
-    except Exception:
-        return 0
-
-
-gen_images = skipped_images = 0
-for u in sorted(up_urls):
-    path = urllib.parse.unquote(u.split("ipkorotkov.online/")[1])
-    if os.path.isfile(path):
-        continue
-    m = SIZE_RE.match(path)
-    if not m:
-        print("IMG NO SOURCE %s" % path)
-        skipped_images += 1
-        continue
-    stem, w, h, ext = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
-    cands = []
-    if os.path.isfile(stem + "." + ext):
-        cands.append(stem + "." + ext)
-    dirname = os.path.dirname(path)
-    if os.path.isdir(dirname):
-        prefix = os.path.basename(stem) + "-"
-        for f2 in os.listdir(dirname):
-            if f2.startswith(prefix) and f2.endswith("." + ext) and f2 != os.path.basename(path):
-                m2 = SIZE_RE.match(f2)
-                if m2 and (int(m2.group(2)), int(m2.group(3))) != (w, h):
-                    cands.append(os.path.join(dirname, f2))
-    if not cands:
-        print("IMG NO SOURCE %s" % path)
-        skipped_images += 1
-        continue
-    best = max(cands, key=_img_area)
-    if _gen_image(best, path, w, h):
-        gen_images += 1
-    else:
-        skipped_images += 1
-print("Image sizes generated: %d (unresolved: %d)" % (gen_images, skipped_images))
-
-# --- targeted rebuilds for originals whose source file is lost -----------
-# (source path, destination path, width, height) — rebuild og:image files
-# from the closest available version of the same image.
-FALLBACK_REBUILDS = [
-    ("wp-content/uploads/2026/11/browser_1217683-300x300.png",
-     "wp-content/uploads/2026/11/browser_1217683.png", 512, 512),
-    ("wp-content/uploads/2026/11/Разработка-сайтов-на-WordPress.jpg",
-     "wp-content/uploads/2026/11/Иллюстрация-разработки-сайтов-и-WordPress.jpg", 1200, 675),
-]
-for src_p, dst_p, fw, fh_ in FALLBACK_REBUILDS:
-    if os.path.isfile(dst_p) or not os.path.isfile(src_p):
-        continue
-    if _gen_image(src_p, dst_p, fw, fh_, crop=True):
-        print("FALLBACK REBUILD %s" % dst_p)
-    else:
-        print("FALLBACK FAIL %s" % dst_p)
-
-# --- publish covers and images from Yandex Disk ---------------------------
-# main-repo/scripts/covers.json lists entries:
-#   {"public_url": "https://yadi.sk/i/...", "target": "covers/cover.webp"}
-# Each file is downloaded from the public Yandex Disk link (public API, no
-# auth needed) and written into gh-pages; the commit step below picks it up.
-# Adding a new image = upload it to the Disk, append one line to covers.json,
-# run the "Fix static mirror (one-shot)" workflow. No manual GitHub UI work.
-MANIFEST = os.path.join("main-repo", "scripts", "covers.json")
-covers_done = covers_fail = 0
-if os.path.isfile(MANIFEST):
-    try:
-        entries = json.load(open(MANIFEST, encoding="utf-8")).get("covers", [])
-    except Exception as e:  # noqa: BLE001
-        entries = []
-        print("COVERS manifest parse fail: %s" % e)
-    for entry in entries:
-        url, rel = entry.get("public_url"), entry.get("target")
-        if not url or not rel:
-            print("COVERS bad entry: %r" % (entry,))
-            continue
-        try:
-            api = (
-                "https://cloud-api.yandex.net/v1/disk/public/resources/download"
-                "?public_key=" + urllib.parse.quote(url, safe="")
-            )
-            req = urllib.request.Request(api, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
-            href = json.load(urllib.request.urlopen(req, timeout=60))["href"]
-            req2 = urllib.request.Request(href, headers={"User-Agent": "mirror-fix/1.0 (+https://ipkorotkov.online)"})
-            data = urllib.request.urlopen(req2, timeout=180).read()
-            if len(data) < 100:
-                raise ValueError("downloaded too small: %d bytes" % len(data))
-            os.makedirs(os.path.dirname(rel) or ".", exist_ok=True)
-            with open(rel, "wb") as fh:
-                fh.write(data)
-            covers_done += 1
-            print("COVER FETCHED %s (%d bytes)" % (rel, len(data)))
-        except Exception as e:  # noqa: BLE001
-            covers_fail += 1
-            print("COVER FETCH FAIL %s -> %s: %s" % (url, rel, e))
-else:
-    print("COVERS manifest not found: %s" % MANIFEST)
-print("Covers published from Yandex Disk: %d (failed: %d)" % (covers_done, covers_fail))
-
-# --- cleanup: keep main-repo checkout out of the pushed tree -------------
-subprocess.run(["rm", "-rf", "main-repo"], check=False)
-subprocess.run(["git", "rm", "-r", "--cached", "main-repo"], check=False,
-               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-print("main-repo cleanup done")
-
-# --- final asset audit ----------------------------------------------------
-missing = set()
-for f in html_files:
-    if not os.path.isfile(f):
-        continue
-    with open(f, encoding="utf-8", errors="replace") as fh:
-        s = fh.read()
-    refs = re.findall(r'(?:src|href)=["\']([^"\']+)["\']', s)
-    refs += RE_CSS_URL.findall(s)
-    for u in refs:
-        u = urllib.parse.unquote(u)
-        if not u.startswith(BASE):
-            continue
-        path = u[len(BASE):].split("#")[0].split("?")[0]
-        if not path or path.endswith("/") or path.endswith((".html", ".htm")):
-            continue
-        local = path.lstrip("/")
-        if not (
-            os.path.isfile(local)
-            or os.path.isfile(os.path.join(local, "index.html"))
-        ):
-            missing.add(path)
-
-print("=== REMAINING MISSING LOCAL ASSETS (%d) ===" % len(missing))
-for p in sorted(missing):
-    print("  %s" % p)
-print("done.")
+# --- part 2 executed in the same globals (kept small for API pushes) ---
+_p2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_mirror_p2.py")
+exec(compile(open(_p2, encoding="utf-8").read(), _p2, "exec"))
