@@ -641,3 +641,21 @@ html body main .wp-block-post-content .contact-form-modern button.cf-submit:hove
   transform:translateY(-1px);
   box-shadow:none!important;
 }
+
+/* CONTACT FORM HEADING + SUBMIT TEXT CONTRAST HOTFIX */
+html body main .wp-block-post-content form.contact-form-modern h2.cf-heading{
+  color:#17283b!important;
+  -webkit-text-fill-color:#17283b!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+html body main .wp-block-post-content form.contact-form-modern button.cf-submit,
+html body main .wp-block-post-content form.contact-form-modern button.cf-submit:hover,
+html body main .wp-block-post-content form.contact-form-modern button.cf-submit:focus{
+  background:#1769aa!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
