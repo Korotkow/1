@@ -1,0 +1,155 @@
+"""Service pages (/uslugi/...): early + mid CTA and article-CTA cleanup.
+
+Runs at the end of fix_mirror.py (triggered from the subprocess shim when
+the final `git rm -r --cached main-repo` call happens). Uses the globals
+of fix_mirror.py (html_files, RE_MAIN_BLOCK, BASE, urllib, re, os).
+
+1. Pages under /uslugi/ (from post-sitemap.xml) get:
+   - an early CTA right after the intro paragraph (visible without scroll);
+   - a mid-page CTA before the h2 closest to the middle of the content.
+   Idempotent: markers class="ipk-cta-early" / class="ipk-cta-mid".
+2. The "Нужна помощь по теме статьи?" sections appended by the post-CTA
+   block of fix_mirror.py on every run are removed from service pages
+   entirely (they are article-only) and de-duplicated elsewhere (only the
+   first one is kept). This stops the duplication that accumulated for
+   weeks of mirror runs.
+"""
+import os
+import re
+import urllib.parse
+
+_m = __import__("__main__")
+BASE = _m.BASE
+RE_MAIN_BLOCK = _m.RE_MAIN_BLOCK
+html_files = _m.html_files
+
+NL = chr(10)
+BS = chr(92)
+
+RE_ART_CTA = re.compile(
+    '<section style="margin-top:2rem;padding:1rem 1' + BS + '.25rem;'
+    'border:1px solid #cfd8dc;border-radius:12px;">'
+    '<p style="margin:0;"><strong>Нужна помощь по теме статьи' + BS + '?</strong>.*?</section>' + NL + '?',
+    re.S,
+)
+RE_FIRST_P = re.compile('<p class="wp-block-paragraph"' + BS + 's?[^>]*>.*?</p>', re.S)
+RE_H2 = re.compile('<h2 class="wp-block-heading"')
+
+def _svc_cta(kind, text):
+    return (
+        '<section class="ipk-cta-%s" style="margin-top:2rem;padding:1rem 1.25rem;'
+        'border:1px solid #cfd8dc;border-radius:12px;">'
+        '<p style="margin:0;">%s</p></section>' + NL
+    ) % (kind, text)
+
+SVC_CTA_EARLY = (
+    '<strong>Нужна помощь с этой задачей?</strong> Опишите её через '
+    '<a href="/contacts/#order-form">форму заявки</a> или '
+    '<a href="https://t.me/+79641519362">напишите в Telegram</a> — '
+    'отвечу с объёмом работ, сроками и стоимостью до старта.'
+)
+SVC_CTA_MID = (
+    '<strong>Задача похожа на вашу?</strong> Напишите через '
+    '<a href="/contacts/#order-form">форму заявки</a> или в '
+    '<a href="https://t.me/+79641519362">Telegram</a> — разберём ситуацию и '
+    'согласуем объём работ до старта.'
+)
+
+def patch_service_page(s):
+    notes = []
+    orig = s
+    n = len(RE_ART_CTA.findall(s))
+    if n:
+        s = RE_ART_CTA.sub('', s)
+        notes.append('rm_cta=%d' % n)
+    m_main = RE_MAIN_BLOCK.search(s)
+    if not m_main:
+        return orig, notes + ['NO_MAIN']
+    m_start, m_end = m_main.start(), m_main.end()
+    ec = s.find('<div class="entry-content', m_start)
+    if ec == -1 or ec > m_end:
+        return orig, notes + ['NO_ENTRY_CONTENT']
+    if 'ipk-cta-early' not in s:
+        p = RE_FIRST_P.search(s, ec)
+        if not p:
+            return orig, notes + ['NO_FIRST_P']
+        ins = _svc_cta('early', SVC_CTA_EARLY)
+        s = s[:p.end()] + NL + ins + s[p.end():]
+        notes.append('early=1')
+        m_end += len(ins) + 1
+    if 'ipk-cta-mid' not in s:
+        h1p = s.find('<h1 class="wp-block-post-title"', m_start)
+        mid_point = (h1p + m_end) // 2
+        h2s = [mm.start() for mm in RE_H2.finditer(s) if mm.start() < m_end]
+        if h2s:
+            target = min(h2s, key=lambda x: abs(x - mid_point))
+            s = s[:target] + NL + _svc_cta('mid', SVC_CTA_MID) + s[target:]
+            notes.append('mid=1')
+        else:
+            notes.append('mid=NO_H2')
+    return s, notes
+
+def dedup_article_cta(s):
+    hits = list(RE_ART_CTA.finditer(s))
+    if len(hits) > 1:
+        out = [s[:hits[0].start()], hits[0].group(0)]
+        last = hits[0].end()
+        for mm in hits[1:]:
+            out.append(s[last:mm.start()])
+            last = mm.end()
+        out.append(s[last:])
+        return ''.join(out), len(hits) - 1
+    return s, 0
+
+svc_added = svc_skipped = svc_rm_cta = dedup_pages = dedup_removed = 0
+svc_notes = {}
+if os.path.exists("post-sitemap.xml"):
+    svc_urls = [
+        u.strip()
+        for u in re.findall(r"<loc>([^<]+)</loc>", open("post-sitemap.xml", encoding="utf-8").read())
+        if "/uslugi/" in u
+    ]
+    for u in svc_urls:
+        path = urllib.parse.unquote(u[len(BASE):].lstrip("/"))
+        if not os.path.isfile(path):
+            path = path.rstrip("/") + "/index.html"
+            if not os.path.isfile(path):
+                print("SVC CTA: file not found for %s" % u)
+                svc_skipped += 1
+                continue
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            s = fh.read()
+        new, notes = patch_service_page(s)
+        if new != s:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(new)
+            svc_added += 1
+        else:
+            svc_skipped += 1
+        svc_notes[path] = notes
+        for n in notes:
+            if n.startswith('rm_cta='):
+                svc_rm_cta += int(n.split('=')[1])
+
+for f in html_files:
+    if not os.path.isfile(f):
+        continue
+    if "/uslugi/" in f:
+        continue
+    with open(f, encoding="utf-8", errors="replace") as fh:
+        s = fh.read()
+    new, removed = dedup_article_cta(s)
+    if removed:
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write(new)
+        dedup_pages += 1
+        dedup_removed += removed
+print("Service pages CTA patched: %d (skipped: %d, article-CTA sections removed: %d)"
+      % (svc_added, svc_skipped, svc_rm_cta))
+print("Article-CTA dedup on other pages: %d files cleaned, %d duplicates removed"
+      % (dedup_pages, dedup_removed))
+bad = [p for p, ns2 in svc_notes.items() if any(n.startswith(('NO_', 'mid=NO')) for n in ns2)]
+if bad:
+    print("SVC CTA NOTES (problems):")
+    for p in bad:
+        print("   ", p, svc_notes[p])
