@@ -2,22 +2,28 @@
 
 fix_mirror.py imports `subprocess` at startup; because sys.path[0] is the
 script directory, this shim module is loaded instead. It does NOT intercept
-subprocess calls (unreliable across Python versions): instead it registers
-an atexit hook that runs svc_cta_fix AFTER fix_mirror.py finishes, so the
-article-CTA cleanup sees the sections the post-CTA block just appended.
-The hook restores the process start directory, pins the absolute script
-directory captured at import time, and loads svc_cta_fix by explicit file
-path (no reliance on sys.path at exit time). Diagnostic prints make the
-effective paths visible in the Actions log.
+subprocess calls: instead it registers an atexit hook that runs svc_cta_fix
+AFTER fix_mirror.py finishes. The module file is copied to /tmp at import
+time, because fix_mirror.py cleanup deletes main-repo/scripts before the
+atexit hook fires. The hook restores the process start directory and loads
+svc_cta_fix by explicit file path (no sys.path reliance).
 """
 import atexit
 import importlib.util
 import os
+import shutil as _sh
 import sys as _sys
 
 _fired = [False]
 _here = os.path.dirname(os.path.abspath(__file__))
 _root = os.getcwd()
+_svc_src = os.path.join(_here, "svc_cta_fix.py")
+_svc_run = os.path.join("/tmp", "svc_cta_fix_run.py")
+try:
+    _sh.copy2(_svc_src, _svc_run)
+except Exception as _ce:  # noqa: BLE001
+    print("SVC SHIM COPY FAIL: %r" % _ce)
+    _svc_run = None
 
 
 def _run_svc():
@@ -26,17 +32,10 @@ def _run_svc():
     _fired[0] = True
     try:
         os.chdir(_root)
-        print("SVC CTA ROOT: %s" % _root)
-        print("SVC CTA HERE: %s" % _here)
-        try:
-            print("SVC CTA FILES: %s" % sorted(os.listdir(_here))[:15])
-        except Exception as _le:  # noqa: BLE001
-            print("SVC CTA LISTDIR FAIL: %r" % _le)
-        _path = os.path.join(_here, "svc_cta_fix.py")
-        if not os.path.exists(_path):
-            print("SVC FIX FAIL: missing %s" % _path)
+        if not _svc_run or not os.path.exists(_svc_run):
+            print("SVC FIX FAIL: run copy missing: %s" % _svc_run)
             return
-        spec = importlib.util.spec_from_file_location("svc_cta_fix", _path)
+        spec = importlib.util.spec_from_file_location("svc_cta_fix", _svc_run)
         mod = importlib.util.module_from_spec(spec)
         _sys.modules["svc_cta_fix"] = mod
         spec.loader.exec_module(mod)
