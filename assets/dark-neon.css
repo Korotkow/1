@@ -1,56 +1,56 @@
 /* ============================================================
    DARK NEON THEME — ipkorotkov.online
    Единый тёмный стиль всего сайта (осветлённая палитра v20261210-3).
-   Основа: палитра svweb (#161e2d, cyan/blue/green/violet)
+   Основа: палитра svweb (#f7f9fc, cyan/blue/green/violet)
    + полноширинные тёмные секции как в kd-about.
    Подключается ПОСЛЕДНИМ в <head> — перекрывает инлайн-стили темы.
    ============================================================ */
 
 :root{
-  /* Тёмная палитра (svweb), осветлённая по запросу 20261210-3 */
-  --dn-bg:#161e2d;
-  --dn-panel:#1d2634;
-  --dn-panel2:#1a2231;
-  --dn-line:#354760;
-  --dn-line-soft:#2a3a52;
-  --dn-txt:#f0f5fb;
-  --dn-muted:#b3c2d6;
-  --dn-cyan:#39d5e5;
-  --dn-blue:#58a6ff;
-  --dn-green:#7ee787;
-  --dn-violet:#bc8cff;
-  --dn-lime:#c4f36b;
+  /* Светлая палитра с неоновыми акцентами (20261219-3) */
+  --dn-bg:#f7f9fc;
+  --dn-panel:#ffffff;
+  --dn-panel2:#eef2f7;
+  --dn-line:#c9d6e4;
+  --dn-line-soft:#dde6f0;
+  --dn-txt:#17212e;
+  --dn-muted:#4a5a70;
+  --dn-cyan:#0796b3;
+  --dn-blue:#2563eb;
+  --dn-green:#16a34a;
+  --dn-violet:#8b5cf6;
+  --dn-lime:#65a30d;
 
   /* Фирменный градиент кнопок */
   --dn-btn-grad:linear-gradient(100deg,#2386ed,#16a6bd);
 
   /* Перебиваем WP-пресеты */
-  --wp--preset--color--base:#161e2d;
-  --wp--preset--color--contrast:#f0f5fb;
-  --wp--preset--color--accent-1:#39d5e5;
-  --wp--preset--color--accent-2:#1d2634;
-  --wp--preset--color--accent-3:#58a6ff;
-  --wp--preset--color--accent-4:#b3c2d6;
-  --wp--preset--color--accent-5:#1a2231;
-  --wp--preset--color--cyan-bluish-gray:#b3c2d6;
-  --wp--preset--color--very-light-gray:#222d3e;
-  --wp--preset--color--very-dark-gray:#e2eaf4;
+  --wp--preset--color--base:#f7f9fc;
+  --wp--preset--color--contrast:#17212e;
+  --wp--preset--color--accent-1:#0796b3;
+  --wp--preset--color--accent-2:#ffffff;
+  --wp--preset--color--accent-3:#2563eb;
+  --wp--preset--color--accent-4:#4a5a70;
+  --wp--preset--color--accent-5:#eef2f7;
+  --wp--preset--color--cyan-bluish-gray:#4a5a70;
+  --wp--preset--color--very-light-gray:#e8eef7;
+  --wp--preset--color--very-dark-gray:#17212e;
 
   /* Перебиваем ipk-переменные светлой темы */
-  --ipk-text:#f0f5fb;
-  --ipk-body:#d5e0ee;
-  --ipk-muted:#b3c2d6;
-  --ipk-line:#354760;
-  --ipk-soft:#1c2637;
-  --ipk-accent:#39d5e5;
+  --ipk-text:#17212e;
+  --ipk-body:#33455c;
+  --ipk-muted:#4a5a70;
+  --ipk-line:#c9d6e4;
+  --ipk-soft:#e8eef7;
+  --ipk-accent:#0796b3;
 }
 
-html{color-scheme:dark;background:#161e2d!important}
+html{color-scheme:light;background:#f7f9fc!important}
 .wp-site-blocks{background:transparent!important}
 body{
-  background:#161e2d!important;
+  background:#f7f9fc!important;
   color:var(--dn-txt)!important;
-  background-image:radial-gradient(ellipse at 8% -5%,rgba(56,139,253,.10),transparent 40%),radial-gradient(ellipse at 96% 4%,rgba(188,140,255,.07),transparent 36%)!important;
+  background-image:radial-gradient(ellipse at 8% -5%,rgba(37,99,235,.10),transparent 40%),radial-gradient(ellipse at 96% 4%,rgba(139,92,246,.07),transparent 36%)!important;
   background-attachment:fixed;
 }
 
@@ -64,9 +64,9 @@ header.wp-block-template-part,
   position:sticky!important;
   top:0!important;
   z-index:9999!important;
-  background:rgba(20,27,41,.97)!important;
+  background:rgba(255,255,255,.96)!important;
   border-bottom:1px solid var(--dn-line-soft)!important;
-  box-shadow:0 12px 32px rgba(0,0,0,.35)!important;
+  box-shadow:0 10px 28px rgba(23,33,46,.16)!important;
 }
 header.wp-block-template-part .site-header,
 .wp-site-blocks>header .site-header{
@@ -81,7 +81,7 @@ footer.wp-block-template-part{background:transparent!important}
 
 /* Название сайта */
 .wp-block-site-title a{
-  color:#f5f9fe!important;
+  color:#17212e!important;
   font-weight:800!important;
   letter-spacing:-.01em!important;
   transition:color .18s ease;
@@ -92,7 +92,7 @@ footer.wp-block-template-part{background:transparent!important}
 .wp-block-navigation .wp-block-navigation-item,
 .wp-block-navigation li{background:transparent!important}
 .wp-block-navigation .wp-block-navigation-item__content{
-  color:#d5e0ee!important;
+  color:#33455c!important;
   padding:9px 14px!important;
   border-radius:10px!important;
   font-weight:600!important;
@@ -101,13 +101,13 @@ footer.wp-block-template-part{background:transparent!important}
 }
 .wp-block-navigation .wp-block-navigation-item:hover>.wp-block-navigation-item__content,
 .wp-block-navigation .wp-block-navigation-item__content:hover{
-  color:#f5f9fe!important;
-  background:rgba(57,213,229,.09)!important;
+  color:#17212e!important;
+  background:rgba(7,150,179,.09)!important;
 }
 .wp-block-navigation .wp-block-navigation-item.current-menu-item>.wp-block-navigation-item__content,
 .wp-block-navigation .wp-block-navigation-item.current_page_item>.wp-block-navigation-item__content{
   color:var(--dn-cyan)!important;
-  background:rgba(57,213,229,.10)!important;
+  background:rgba(7,150,179,.10)!important;
 }
 
 /* Стрелка подменю */
@@ -116,10 +116,10 @@ footer.wp-block-template-part{background:transparent!important}
 
 /* Выпадающее подменю: тёмная панель */
 .wp-block-navigation .wp-block-navigation__submenu-container{
-  background:linear-gradient(180deg,#1e2a3d,#1a2231)!important;
+  background:linear-gradient(180deg,#ffffff,#f2f6fb)!important;
   border:1px solid var(--dn-line)!important;
   border-radius:14px!important;
-  box-shadow:0 18px 48px rgba(0,0,0,.45)!important;
+  box-shadow:0 14px 40px rgba(23,33,46,.18)!important;
   padding:8px!important;
   min-width:270px!important;
 }
@@ -132,11 +132,11 @@ footer.wp-block-template-part{background:transparent!important}
 }
 .wp-block-navigation__submenu-container .wp-block-navigation-item:hover>.wp-block-navigation-item__content{
   color:var(--dn-cyan)!important;
-  background:rgba(57,213,229,.08)!important;
+  background:rgba(7,150,179,.08)!important;
 }
 .wp-block-navigation__submenu-container .wp-block-navigation-item.current-menu-item>.wp-block-navigation-item__content{
   color:var(--dn-cyan)!important;
-  background:rgba(57,213,229,.10)!important;
+  background:rgba(7,150,179,.10)!important;
 }
 
 /* Кнопки бургер/закрыть */
@@ -145,20 +145,20 @@ footer.wp-block-template-part{background:transparent!important}
   border:1px solid var(--dn-line)!important;
   border-radius:10px!important;
   padding:8px!important;
-  background:rgba(30,39,55,.75)!important;
-  color:#d5e0ee!important;
+  background:rgba(255,255,255,.94)!important;
+  color:#33455c!important;
   transition:color .18s ease,border-color .18s ease!important;
 }
 .wp-block-navigation__responsive-container-open:hover,
 .wp-block-navigation__responsive-container-close:hover{
   color:var(--dn-cyan)!important;
-  border-color:#40556d!important;
+  border-color:#b9c9d9!important;
 }
 
 /* Мобильное развёрнутое меню */
 @media(max-width:782px){
   .wp-block-navigation__responsive-container.is-menu-open{
-    background:linear-gradient(180deg,#1a2334,#161e2d)!important;
+    background:linear-gradient(180deg,#ffffff,#f7f9fc)!important;
     height:auto!important;
     max-height:none!important;
   }
@@ -169,7 +169,7 @@ footer.wp-block-template-part{background:transparent!important}
     border-radius:10px!important;
   }
   .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container{
-    background:#18202e!important;
+    background:#eef2f7!important;
     border:none!important;
     border-left:2px solid var(--dn-line)!important;
     border-radius:0 10px 10px 0!important;
@@ -183,7 +183,7 @@ footer.wp-block-template-part{background:transparent!important}
    ПОДВАЛ
    ============================================================ */
 .site-footer{
-  background:#121a28!important;
+  background:#ffffff!important;
   border-top:1px solid var(--dn-line-soft)!important;
   margin-top:0!important;
 }
@@ -191,14 +191,14 @@ footer.wp-block-template-part{background:transparent!important}
 .site-footer p{color:var(--dn-muted)!important}
 .site-footer h2 a,
 .site-footer h3,
-.site-footer .wp-block-heading{color:#f5f9fe!important}
+.site-footer .wp-block-heading{color:#17212e!important}
 .site-footer a{color:var(--dn-cyan)!important}
 .site-footer a:hover{color:var(--dn-lime)!important}
 
 /* ============================================================
    ТИПОГРАФИКА КОНТЕНТА
    ============================================================ */
-h1,h2,h3,h4,h5,h6{color:#f5f9fe!important}
+h1,h2,h3,h4,h5,h6{color:#17212e!important}
 h1,h2{letter-spacing:-.02em}
 /* Заголовки H1: высокая контрастность и стабильная читаемость */
 html body h1,
@@ -208,15 +208,15 @@ html body h1.wp-block-post-title.wp-block-post-title{
   background:none!important;
   -webkit-background-clip:initial!important;
   background-clip:initial!important;
-  color:#f5f9fe!important;
-  -webkit-text-fill-color:#f5f9fe!important;
+  color:#17212e!important;
+  -webkit-text-fill-color:#17212e!important;
   opacity:1!important;
-  text-shadow:0 1px 2px rgba(0,0,0,.22);
+  text-shadow:0 1px 2px rgba(23,33,46,.12);
 }
-p,li{color:var(--dn-body,#d5e0ee)}
+p,li{color:var(--dn-body,#33455c)}
 a{color:var(--dn-cyan)!important;transition:color .18s ease}
 a:hover{color:var(--dn-lime)!important}
-strong,b{color:#f5f9fe!important}
+strong,b{color:#17212e!important}
 hr,.wp-block-separator{
   border:none!important;
   border-top:1px solid var(--dn-line-soft)!important;
@@ -238,19 +238,19 @@ hr,.wp-block-separator{
 }
 .kc-card,
 .wp-block-group.has-background:not(.site-header):not(.site-footer){
-  background:linear-gradient(145deg,rgba(34,47,69,.97),rgba(25,34,50,.97))!important;
+  background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
   border:1px solid var(--dn-line)!important;
   border-radius:15px!important;
-  box-shadow:0 12px 35px rgba(0,0,0,.13)!important;
+  box-shadow:0 12px 35px rgba(23,33,46,.10)!important;
   transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
 }
 .kc-card:hover{
   transform:translateY(-3px);
-  border-color:#40556d!important;
-  box-shadow:0 16px 44px rgba(0,0,0,.2)!important;
+  border-color:#b9c9d9!important;
+  box-shadow:0 16px 44px rgba(23,33,46,.12)!important;
 }
 .kc-card p,.kc-card li{color:var(--dn-muted)!important}
-.kc-card h3,.kc-card h4,.kc-card strong{color:#f5f9fe!important}
+.kc-card h3,.kc-card h4,.kc-card strong{color:#17212e!important}
 
 /* Ярлыки-надписи */
 .kc-kicker,.kc-eyebrow{
@@ -260,24 +260,24 @@ hr,.wp-block-separator{
 }
 .kc-label{color:var(--dn-cyan)!important}
 .kc-note,.kc-small{color:var(--dn-muted)!important}
-.kc-lead{color:#d5e0ee!important}
+.kc-lead{color:#33455c!important}
 
 /* Карточки-контейнеры с инлайн-радиусом 18px */
 .wp-block-group[style*="border-radius:18px"]{
-  background:linear-gradient(145deg,rgba(34,47,69,.97),rgba(25,34,50,.97))!important;
+  background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
   border:1px solid var(--dn-line)!important;
-  box-shadow:0 12px 35px rgba(0,0,0,.13)!important;
+  box-shadow:0 12px 35px rgba(23,33,46,.10)!important;
 }
-.wp-block-group[style*="border-radius:18px"]:hover{border-color:#40556d!important}
+.wp-block-group[style*="border-radius:18px"]:hover{border-color:#b9c9d9!important}
 
 /* Блок цены (kc-price) и спец-карточки kb/pp — тёмные панели */
 .kc-price,
 body .wp-block-post-content .kc-price,
 body .wp-block-post-content .pp-github,
 body .wp-block-post-content .kk-shop{
-  --kb-bg:#161e2d;--kb-panel:#1d2634;--kb-line:#354760;
-  --kb-text:#f0f5fb;--kb-muted:#b3c2d6;
-  --kb-blue:#58a6ff;--kb-green:#7ee787;--kb-purple:#bc8cff;
+  --kb-bg:#f7f9fc;--kb-panel:#ffffff;--kb-line:#c9d6e4;
+  --kb-text:#17212e;--kb-muted:#4a5a70;
+  --kb-blue:#2563eb;--kb-green:#16a34a;--kb-purple:#8b5cf6;
 }
 
 /* Инлайн-светлые фоны и границы из разметки */
@@ -301,11 +301,11 @@ body .wp-block-post-content .kk-shop{
 
 /* CTA-блок «Нужна помощь…» (фикс-конвейер) */
 section[style*="border:1px solid #cfd8dc"]{
-  background:linear-gradient(145deg,rgba(34,47,69,.97),rgba(25,34,50,.97))!important;
+  background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
   border:1px solid var(--dn-line)!important;
   border-radius:15px!important;
 }
-section[style*="border:1px solid #cfd8dc"] p{color:#d5e0ee!important;margin:0!important}
+section[style*="border:1px solid #cfd8dc"] p{color:#33455c!important;margin:0!important}
 
 /* ============================================================
    КНОПКИ
@@ -337,37 +337,37 @@ input[type="submit"]:hover{
 .cf-field input,.cf-field textarea,.cf-field select,
 .wpcf7 input[type="text"],.wpcf7 input[type="email"],.wpcf7 input[type="tel"],.wpcf7 input[type="url"],
 .wpcf7 textarea,.wpcf7 select{
-  background:#1a2231!important;
+  background:#eef2f7!important;
   border:1px solid var(--dn-line)!important;
   border-radius:10px!important;
-  color:#f0f5fb!important;
+  color:#17212e!important;
   transition:border-color .18s ease,box-shadow .18s ease;
 }
 .cf-field input:focus,.cf-field textarea:focus,.cf-field select:focus,
 .wpcf7 input:focus,.wpcf7 textarea:focus,.wpcf7 select:focus{
   border-color:var(--dn-cyan)!important;
-  box-shadow:0 0 0 3px rgba(57,213,229,.14)!important;
+  box-shadow:0 0 0 3px rgba(7,150,179,.14)!important;
   outline:none;
 }
-.cf-field label,.wpcf7 label{color:#d5e0ee!important}
+.cf-field label,.wpcf7 label{color:#33455c!important}
 
 /* ============================================================
    ТАБЛИЦЫ, ЦИТАТЫ, КОД
    ============================================================ */
 table{
-  background:#1a2231!important;
+  background:#eef2f7!important;
   border:1px solid var(--dn-line)!important;
   border-radius:12px!important;
   overflow:hidden;
-  box-shadow:0 12px 35px rgba(0,0,0,.13)!important;
+  box-shadow:0 12px 35px rgba(23,33,46,.10)!important;
 }
 table th{
-  background:#232f45!important;
-  color:#f5f9fe!important;
+  background:#dde6f0!important;
+  color:#17212e!important;
   border-bottom:1px solid var(--dn-line)!important;
 }
 table td{
-  color:#d5e0ee!important;
+  color:#33455c!important;
   border-bottom:1px solid var(--dn-line-soft)!important;
 }
 table tr:last-child td{border-bottom:none!important}
@@ -376,31 +376,31 @@ blockquote{
   background:var(--dn-panel2)!important;
   border-radius:0 12px 12px 0!important;
 }
-blockquote p{color:#d5e0ee!important}
-pre,code{background:#1a2231!important;border:1px solid var(--dn-line-soft)!important;color:#c9e7f2!important}
+blockquote p{color:#33455c!important}
+pre,code{background:#eef2f7!important;border:1px solid var(--dn-line-soft)!important;color:#0f2b3d!important}
 
 /* ============================================================
    ДОМАШНИЕ БЛОКИ (ipk-home)
    ============================================================ */
-.ipk-home{background:transparent!important;color:#d5e0ee!important}
+.ipk-home{background:transparent!important;color:#33455c!important}
 .ipk-home .card,
 .ipk-home .step{
-  background:linear-gradient(145deg,rgba(34,47,69,.97),rgba(25,34,50,.97))!important;
+  background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
   border:1px solid var(--dn-line)!important;
-  color:#d5e0ee!important;
+  color:#33455c!important;
 }
-.ipk-home .card:hover,.ipk-home .step:hover{border-color:#40556d!important}
-.ipk-home .card h3,.ipk-home .step h3,.ipk-home .card strong{color:#f5f9fe!important}
+.ipk-home .card:hover,.ipk-home .step:hover{border-color:#b9c9d9!important}
+.ipk-home .card h3,.ipk-home .step h3,.ipk-home .card strong{color:#17212e!important}
 .ipk-home .kick{color:var(--dn-cyan)!important}
 .ipk-home .block,.ipk-home .cta{border-top-color:var(--dn-line-soft)!important}
 
 /* Карточки свежих материалов (dzen) */
 .new-article{
-  background:linear-gradient(145deg,rgba(34,47,69,.97),rgba(25,34,50,.97))!important;
+  background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
   border:1px solid var(--dn-line)!important;
 }
-.new-article:hover{border-color:#40556d!important}
-.new-article h3,.new-article a{color:#f5f9fe!important}
+.new-article:hover{border-color:#b9c9d9!important}
+.new-article h3,.new-article a{color:#17212e!important}
 
 /* ============================================================
    ЯРЛЫКИ (перебой dark-labels)
@@ -424,13 +424,13 @@ html body .wp-block-post-date{
    ТЁМНЫЕ ЭТАЛОННЫЕ СЕКЦИИ — лёгкая подгонка под общий фон
    ============================================================ */
 .kd-about{
-  background:#161e2d!important;
+  background:#f7f9fc!important;
   border-top:1px solid var(--dn-line-soft);
   border-bottom:1px solid var(--dn-line-soft);
 }
 .svweb{
   border-color:var(--dn-line)!important;
-  box-shadow:0 12px 35px rgba(0,0,0,.2)!important;
+  box-shadow:0 12px 35px rgba(23,33,46,.12)!important;
 }
 
 /* ============================================================
@@ -444,7 +444,7 @@ html body .wp-block-post-date{
 
 /* Фокус и выделение */
 *:focus-visible{outline:2px solid var(--dn-cyan)!important;outline-offset:2px}
-::selection{background:rgba(57,213,229,.28);color:#f5f9fe}
+::selection{background:rgba(7,150,179,.28);color:#17212e}
 
 /* ============================================================
    АДАПТИВНОСТЬ И ДОСТУПНОСТЬ
@@ -455,35 +455,6 @@ html body .wp-block-post-date{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   .kc-card:hover,.ipk-home .card:hover{transform:none!important}
-}
-
-/* ============================================================
-   RESCUE: dark inline text colors -> light (added 20261210-2, lightened 20261210-3)
-   WP markup uses many inline color:#111/#333/#444/#536174... —
-   they sit on dark background and are unreadable. Per-attribute
-   selectors + !important beat inline styles.
-   ============================================================ */
-[style*="color:#111"], [style*="color:#111111"], [style*="color:#000"], [style*="color:#000000"], [style*="color:#0000"],
-[style*="color:#222"], [style*="color:#222222"], [style*="color:#292929"], [style*="color:#2a2a2a"],
-[style*="color:#313131"], [style*="color:#333"], [style*="color:#333333"], [style*="color:#3a3a3a"],
-[style*="color:#444"], [style*="color:#444444"], [style*="color:#4a4a4a"], [style*="color:#555"], [style*="color:#555555"],
-[style*="color:#172033"], [style*="color:#0f172a"], [style*="color:#1e293b"], [style*="color:#334155"],
-[style*="color:#243447"], [style*="color:#202b38"], [style*="color:#17283b"], [style*="color:#18344d"] {
-  color: #f0f5fb !important;
-}
-[style*="color:#536174"], [style*="color:#4b6175"], [style*="color:#40566e"], [style*="color:#52677e"],
-[style*="color:#667487"], [style*="color:#33465b"], [style*="color:#718397"], [style*="color:#6a7380"],
-[style*="color:#5e6c7e"], [style*="color:#5a6472"], [style*="color:#6a7a8d"] {
-  color: #b3c2d6 !important;
-}
-/* slate-blue links/labels that turn invisible on dark */
-[style*="color:#356b85"], [style*="color:#0f6b78"], [style*="color:#087f98"], [style*="color:#087fa8"],
-[style*="color:#007cba"], [style*="color:#1769aa"], [style*="color:#176b91"], [style*="color:#0d4f82"] {
-  color: #39d5e5 !important;
-}
-/* dark purple link color */
-[style*="color:#7a00df"] {
-  color: #bc8cff !important;
 }
 
 /* ============================================================
@@ -498,8 +469,8 @@ html body .wp-block-post-date{
 .ipk-home .lead,.ipk-home .intro,
 .ipk-home .block p,.ipk-home .step p,
 .ipk-home .card p,.ipk-home .card p.t,
-.ipk-home .cta p{color:#d5e0ee!important}
-.ipk-home h2,.ipk-home h3{color:#f5f9fe!important}
+.ipk-home .cta p{color:#33455c!important}
+.ipk-home h2,.ipk-home h3{color:#17212e!important}
 .ipk-home .more,.ipk-home .link{color:var(--dn-cyan)!important}
 .ipk-home .more:hover,.ipk-home .link:hover{color:var(--dn-lime)!important}
 .ipk-home .btn{
@@ -520,21 +491,21 @@ html body .wp-block-post-date{
    от __content не работает, пункты меню тёмные на тёмной шапке.
    Перебиваем label с !important (обычный/ховер/активный).
    ============================================================ */
-.wp-block-navigation-item__label{color:#d5e0ee!important}
+.wp-block-navigation-item__label{color:#33455c!important}
 .wp-block-navigation-item__content:hover .wp-block-navigation-item__label,
 .wp-block-navigation-item__content:focus .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
 .wp-block-navigation .current-menu-item>.wp-block-navigation-item__content .wp-block-navigation-item__label,
 .wp-block-navigation .current_page_item>.wp-block-navigation-item__content .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__label{color:#f0f5fb!important}
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__label{color:#17212e!important}
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover .wp-block-navigation-item__label{color:var(--dn-cyan)!important}
 
 /* ABOUT FIX 1212 */
 .kd-about .ka-sub{color:#fff!important}
-.kd-about .ka-card h3{color:#f5f9fe!important}
+.kd-about .ka-card h3{color:#17212e!important}
 
 /* Акцентные подписи Gutenberg: не оставляем тёмно-синий текст на тёмных карточках */
 html body .wp-block-post-content .wp-block-paragraph.has-accent-4-color.has-small-font-size{
-  color:#39d5e5!important;
+  color:#0796b3!important;
 }
 
 
@@ -558,104 +529,6 @@ html body main .wp-block-post-content .kd-about .ka-hero{
   background:transparent!important;
   border-bottom:0!important;
 }
-html body main .wp-block-post-content .contact-form-modern ::placeholder{
-  color:#e8eef7!important;
-  opacity:1!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-subtitle{
-  color:#dfe8f2!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-hint{
-  color:#cfd9e6!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-privacy{
-  color:#cfd9e6!important;
-}
-html body main .wp-block-post-content .contact-form-modern label{
-  color:#eef3fa!important;
-}
-
-/* ABOUT FIX 1216-2: светлый CTA-блок «Обсудим задачу» на /about/ —
-   текст в нём делаем чёрным (фон блока белый, тёмная тема перебивала
-   его белым/светло-серым и он был нечитаем) */
-html body main .wp-block-post-content .kd-about .ka-cta h2,
-html body main .wp-block-post-content .kd-about .ka-cta p{
-  color:#111111!important;
-}
 
 
-/* CONTACT FORM FIX 2026-12-18:
-   The modern contact form is intentionally light. Exclude it from the
-   global dark-form/button rules above, which otherwise make its labels,
-   placeholders and submit button low-contrast. */
-html body main .wp-block-post-content .contact-form-modern{
-  background:#fff!important;
-  color:#202b38!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-field label{
-  color:#33465b!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-subtitle{
-  color:#667487!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-hint{
-  color:#7a8795!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-privacy{
-  color:#687789!important;
-}
-html body main .wp-block-post-content .contact-form-modern ::placeholder{
-  color:#7b8794!important;
-  opacity:1!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-field input[type="text"],
-html body main .wp-block-post-content .contact-form-modern .cf-field input[type="email"],
-html body main .wp-block-post-content .contact-form-modern .cf-field input[type="tel"],
-html body main .wp-block-post-content .contact-form-modern .cf-field textarea{
-  background:#f9fbfd!important;
-  border:1px solid #d7e0e9!important;
-  color:#182a3d!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-field input:focus,
-html body main .wp-block-post-content .contact-form-modern .cf-field textarea:focus{
-  background:#fff!important;
-  border-color:#2878b8!important;
-  box-shadow:0 0 0 3px rgba(40,120,184,.13)!important;
-}
-html body main .wp-block-post-content .contact-form-modern .cf-upload{
-  background:#f8fbfe!important;
-  border:1px dashed #b9c9d8!important;
-  color:#53677b!important;
-}
-html body main .wp-block-post-content .contact-form-modern button.cf-submit{
-  background:#1769aa!important;
-  color:#fff!important;
-  border:0!important;
-  border-radius:11px!important;
-  box-shadow:none!important;
-  font-weight:700!important;
-}
-html body main .wp-block-post-content .contact-form-modern button.cf-submit:hover{
-  background:#105487!important;
-  color:#fff!important;
-  transform:translateY(-1px);
-  box-shadow:none!important;
-}
 
-/* CONTACT FORM HEADING + SUBMIT TEXT CONTRAST HOTFIX */
-html body main .wp-block-post-content form.contact-form-modern h2.cf-heading{
-  color:#17283b!important;
-  -webkit-text-fill-color:#17283b!important;
-  opacity:1!important;
-  visibility:visible!important;
-}
-html body main .wp-block-post-content form.contact-form-modern button.cf-submit,
-html body main .wp-block-post-content form.contact-form-modern button.cf-submit:hover,
-html body main .wp-block-post-content form.contact-form-modern button.cf-submit:focus{
-  background:#1769aa!important;
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-  text-shadow:none!important;
-  opacity:1!important;
-  visibility:visible!important;
-}
