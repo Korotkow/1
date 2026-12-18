@@ -1,3 +1,26 @@
+# --- AJAX form handler: submit contact-form-modern in place (no redirect) -
+FORM_AJAX_JS = (
+    '<script data-cfajax="v34">\n'
+    '(function(){function init(){var f=document.querySelector(\'form.contact-form-modern\');if(!f||f.getAttribute(\'data-ajax-on\'))return;f.setAttribute(\'data-ajax-on\',\'1\');f.addEventListener(\'submit\',function(e){if(f.getAttribute(\'data-native\'))return;e.preventDefault();var btn=f.querySelector(\'.cf-submit\');var txt=btn?btn.innerHTML:\'\';if(btn){btn.disabled=true;btn.innerHTML=\'Отправляем… это занимает до минуты\';}var fl=f.querySelector(\'input[type=file]\');if(fl&&fl.files&&fl.files.length>0){f.setAttribute(\'data-native\',\'1\');f.submit();return;}var payload={};var fd=new FormData(f);fd.forEach(function(v,k){if(typeof v===\'string\')payload[k]=v;});var ctl=(\'AbortController\' in window)?new AbortController():null;var timer=ctl?setTimeout(function(){ctl.abort();},95000):null;fetch(\'https://formsubmit.co/ajax/tochka_rosta24@list.ru\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\',\'Accept\':\'application/json\'},body:JSON.stringify(payload)}).then(function(r){try{return r.json();}catch(err){return {};}}).then(function(d){if(timer)clearTimeout(timer);var ok=d&&(d.success===\'true\'||d.success===true);if(ok){while(f.firstChild)f.removeChild(f.firstChild);var box=document.createElement(\'div\');box.className=\'cf-ok\';box.innerHTML=\'<h3>Заявка получена</h3><p>Спасибо! Мы свяжемся с вами по указанным контактам.</p>\';f.appendChild(box);}else{if(btn){btn.disabled=false;btn.innerHTML=txt;}f.setAttribute(\'data-native\',\'1\');f.submit();}}).catch(function(){if(timer)clearTimeout(timer);if(btn){btn.disabled=false;btn.innerHTML=txt;}f.setAttribute(\'data-native\',\'1\');f.submit();});});}if(document.readyState===\'loading\'){document.addEventListener(\'DOMContentLoaded\',init);}else{init();}})();\n'
+    '</script>'
+)
+form_ajax_injected = 0
+for f in html_files:
+    if not os.path.isfile(f):
+        continue
+    with open(f, encoding="utf-8", errors="replace") as fh:
+        s = fh.read()
+    if "contact-form-modern" not in s or "data-cfajax=\"v34\"" in s:
+        continue
+    j = s.rfind("</body>")
+    if j == -1:
+        continue
+    s = s[:j] + FORM_AJAX_JS + "\n" + s[j:]
+    with open(f, "w", encoding="utf-8") as fh:
+        fh.write(s)
+    form_ajax_injected += 1
+print("AJAX form handler injected: %d page(s)" % form_ajax_injected)
+
 # --- sitemap_index.xml + rebuilt sitemap.xml -----------------------------
 pairs = []
 for name in SUB_SITEMAPS:
