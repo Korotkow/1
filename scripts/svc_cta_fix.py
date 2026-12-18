@@ -10,10 +10,9 @@ of fix_mirror.py (html_files, RE_MAIN_BLOCK, BASE, urllib, re, os).
    - a mid-page CTA before the h2 closest to the middle of the content; on
      pages without any h2 the mid CTA is placed before the last </p> in
      <main> instead.
-   Idempotent: markers class="ipk-cta-early" / class="ipk-cta-mid".
-   The early CTA links to /uslugi/, so the post-CTA block of fix_mirror.py
-   treats these pages as already anchored and does not append its own
-   article-CTA section.
+   Idempotent: markers class="ipk-cta-early" / class="ipk-cta-mid"; an
+   existing early section whose text differs from the current one is
+   replaced in place (keeps older deployments in sync).
 2. The "Нужна помощь по теме статьи?" sections appended by the post-CTA
    block of fix_mirror.py on every run are removed from service pages
    entirely (they are article-only) and de-duplicated elsewhere (only the
@@ -38,6 +37,7 @@ RE_ART_CTA = re.compile(
     '<p style="margin:0;"><strong>Нужна помощь по теме статьи' + BS + '?</strong>.*?</section>' + NL + '?',
     re.S,
 )
+RE_EARLY_SEC = re.compile('<section class="ipk-cta-early"[^>]*>.*?</section>' + NL + '?', re.S)
 RE_FIRST_P = re.compile('<p class="wp-block-paragraph"' + BS + 's?[^>]*>.*?</p>', re.S)
 RE_H2 = re.compile('<h2 class="wp-block-heading"')
 
@@ -79,7 +79,13 @@ def patch_service_page(s):
     ec = s.find('<div class="entry-content', m_start)
     if ec == -1 or ec > m_end:
         return orig, notes + ['NO_ENTRY_CONTENT']
-    if 'ipk-cta-early' not in s:
+    if 'ipk-cta-early' in s:
+        fresh = _svc_cta('early', SVC_CTA_EARLY)
+        if RE_EARLY_SEC.search(s) and RE_EARLY_SEC.search(s).group(0) != fresh:
+            s = RE_EARLY_SEC.sub(lambda m: fresh, s, count=1)
+            notes.append('early=updated')
+            m_end += len(fresh) - len(RE_EARLY_SEC.search(s).group(0)) if False else 0
+    else:
         p = RE_FIRST_P.search(s, ec)
         if not p:
             return orig, notes + ['NO_FIRST_P']
