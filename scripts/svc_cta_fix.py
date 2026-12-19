@@ -198,3 +198,48 @@ else:
         else:
             open(UE_PAGE, "w", encoding="utf-8").write(_ue_s.replace(UE_OLD, UE_NEW))
             print("UE PATCH: paragraph inserted into programma-na-zakaz")
+
+# --- Content patches for live service pages (idempotent, data-driven) ---
+# Each patch: (tag, page, old, new, idem_fragment). Applied if idem_fragment
+# is absent and `old` occurs exactly once. 19.12.2026 — UE/PHP/AI wording.
+CONTENT_PATCHES = [
+    ("PROG-UE",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "programma-na-zakaz", "index.html"),
+     'и простые скрипты под игровую логику. Пример своей работы — <a href="/portfolio/">в портфолио</a>',
+     'и простые скрипты под игровую логику — в том числе настройку через Python-плагины: вместо ручного перебора настроек в интерфейсе работает скрипт, который воспроизводит нужные действия, а разбор проектов и отладку ускоряю с помощью ИИ. Пример своей работы — <a href="/portfolio/">в портфолио</a>',
+     'настройку через Python-плагины'),
+    ("PROG-AI",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "programma-na-zakaz", "index.html"),
+     '<p class="wp-block-paragraph"><strong>Чтобы заказать программу</strong>',
+     '<h3 class="wp-block-heading">Настройка ИИ: ассистенты и агенты для бизнеса</h3>' + NL +
+     '<p class="wp-block-paragraph">Ещё одно направление — настройка ИИ под конкретные задачи: ИИ-ассистенты и боты, которые отвечают клиентам, разбирают заявки и документы, готовят черновики ответов. Подключаю таких помощников к сайту, Telegram и рабочим таблицам; для точности задаю правила и примеры, а не обучаю модель с нуля. Пример из практики — <a href="/portfolio/">мессенджер «Контур» с ИИ-ассистентом</a>: обычная программа, у которой есть ИИ-помощник для рабочей переписки. Скрипты и программы с ИИ-функциями автоматизируют то, что раньше делалось вручную: классификация заявок, извлечение данных из текстов, первичная сортировка писем.</p>' + NL +
+     '<p class="wp-block-paragraph"><strong>Чтобы заказать программу</strong>',
+     'Настройка ИИ: ассистенты и агенты'),
+    ("SKR-LI",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     '<li>правка готовых скриптов: починка чужого кода, который перестал работать или падает с ошибкой.</li>',
+     '<li>правка готовых скриптов: починка чужого кода, который перестал работать или падает с ошибкой;</li>' + NL +
+     '<li>скрипты на PHP для сайтов: формы и обработчики заявок, интеграции с API, точечные правки тем и плагинов WordPress;</li>' + NL +
+     '<li>скрипты с ИИ-функциями: классификация и разбор заявок, извлечение данных из текстов, автоответы через API нейросетей.</li>',
+     'скрипты на PHP для сайтов'),
+    ("SKR-PHP",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     'сервер, браузер, Excel или рабочий компьютер без установленного Python.</p>',
+     'сервер, браузер, Excel или рабочий компьютер без установленного Python.</p>' + NL +
+     '<p class="wp-block-paragraph">PHP-скрипты чаще всего нужны для сайтов: обработка форм и заявок, работа с базой данных и API, точечные правки тем и плагинов WordPress. Из этой серии в <a href="/portfolio/">портфолио</a> — плеер с плейлистами: каталог треков, воспроизведение и экспорт списка; такую связку можно собрать и для сайта музыканта или группы — с библиотекой треков и удобной навигацией.</p>',
+     'PHP-скрипты чаще всего нужны'),
+]
+
+for _tag, _pg, _old, _new, _idem in CONTENT_PATCHES:
+    if not os.path.isfile(_pg):
+        print(_tag + " PATCH: page missing:", _pg)
+        continue
+    _s = open(_pg, encoding="utf-8").read()
+    if _idem in _s:
+        print(_tag + " PATCH: already present, skip")
+        continue
+    if _s.count(_old) != 1:
+        print(_tag + " PATCH: anchor count %d != 1 - SKIP" % _s.count(_old))
+        continue
+    open(_pg, "w", encoding="utf-8").write(_s.replace(_old, _new))
+    print(_tag + " PATCH: applied")
