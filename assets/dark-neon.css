@@ -438,7 +438,7 @@ html body .wp-block-post-date{
    ============================================================ */
 .wp-block-image img,.entry-content img{
   border-radius:12px;
-  border:1px solid var(--dn-line-soft);
+  border:0;
 }
 .wp-custom-logo img{border:none!important}
 
