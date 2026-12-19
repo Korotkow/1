@@ -165,7 +165,7 @@ header.wp-block-template-part,.wp-site-blocks>header{border-bottom:1px solid var
 .wp-block-post-content .wp-block-column p{max-width:68ch}
 
 /* 5. Blog */
-.wp-block-query .wp-block-post-template>li{margin:0 0 18px;padding:22px 0;border:0;border-bottom:1px solid var(--ipk-line);border-radius:0;background:#fff;box-shadow:none}
+.wp-block-query .wp-block-post-template>li{margin:0 0 18px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .wp-block-query .wp-block-post-title a,.wp-block-post-title a{color:var(--ipk-text);text-decoration:none}
 .wp-block-query .wp-block-post-title a:hover{color:var(--ipk-accent)}
 .wp-block-post-excerpt{color:#444}
@@ -241,7 +241,7 @@ body .entry-content section[style*="background"] h1,body .entry-content section[
  .site-footer{padding:32px 20px 20px}
  .site-footer .footer-columns{display:block}
  .site-footer .footer-columns>.wp-block-column{margin-bottom:24px}
- .wp-block-query .wp-block-post-template>li{padding:18px 0}
+ .wp-block-query .wp-block-post-template>li{padding:0}
 }
 
 
@@ -1429,11 +1429,12 @@ wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
 /* Лента блога: карточки отделены от фона, текст остаётся контрастным */
 html body .wp-block-query .wp-block-post-template>li>.wp-block-group{
   background:linear-gradient(145deg,#ffffff,#eef2f7)!important;
-  border:1px solid #354760!important;
+  border:1px solid var(--dn-line)!important;
   border-radius:15px!important;
   box-shadow:0 12px 35px rgba(23,33,46,0.05)!important;
   overflow:hidden;
 }
+.wp-block-query .wp-block-post-template>li .wp-block-post-featured-image{margin:0 0 14px!important;max-width:100%!important;width:100%!important}
 html body .wp-block-query .wp-block-post-title,
 html body .wp-block-query .wp-block-post-title a{
   color:#17212e!important;
