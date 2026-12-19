@@ -177,3 +177,24 @@ if bad:
     print("SVC CTA NOTES (problems):")
     for p in bad:
         print("   ", p, svc_notes[p])
+
+# --- UE (Unreal Engine) paragraph on the "Программа на заказ" page (idempotent) ---
+UE_PAGE = os.path.join("uslugi", "programmirovanie-avtomatizaciya", "programma-na-zakaz", "index.html")
+UE_OLD = ('делаются программно.</p>' + NL +
+          '<p class="wp-block-paragraph"><strong>Чтобы заказать программу</strong>')
+UE_INSERT = ('<p class="wp-block-paragraph">Игровые движки — тоже из этой серии: на заказ — настройка Unreal Engine (разбор и настройка проекта, рендер, упаковка сборки) и простые скрипты под игровую логику. Пример своей работы — <a href="/portfolio/">в портфолио</a>; задачу описывайте как обычно: что нужно настроить и в каком состоянии проект.</p>')
+UE_NEW = ('делаются программно.</p>' + NL + UE_INSERT + NL +
+          '<p class="wp-block-paragraph"><strong>Чтобы заказать программу</strong>')
+if not os.path.isfile(UE_PAGE):
+    print("UE PATCH: page missing:", UE_PAGE)
+else:
+    _ue_s = open(UE_PAGE, encoding="utf-8").read()
+    if UE_INSERT in _ue_s:
+        print("UE PATCH: already present, skip")
+    else:
+        _ue_n = _ue_s.count(UE_OLD)
+        if _ue_n != 1:
+            print("UE PATCH: anchor count %d != 1 - SKIP (layout changed?)" % _ue_n)
+        else:
+            open(UE_PAGE, "w", encoding="utf-8").write(_ue_s.replace(UE_OLD, UE_NEW))
+            print("UE PATCH: paragraph inserted into programma-na-zakaz")
