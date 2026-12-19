@@ -531,4 +531,36 @@ html body main .wp-block-post-content .kd-about .ka-hero{
 }
 
 
+/* ============================================================
+   HEADER PHONE + NAV FIX (2026-12-19)
+   1) Номер + имя в шапке: пункт ipk-nav-contact (cyan, полужирный)
+   2) Единая высота меню на всех страницах: гасим design-refresh
+      li{margin-bottom:.5rem} для топ-пунктов навигации
+   3) Чуть расширенная шапка (1120 -> 1400), чтобы телефон
+      умещался в одну строку меню
+   ============================================================ */
+.wp-block-navigation .wp-block-navigation__container > .wp-block-navigation-item{
+  margin:0!important;
+}
+.wp-block-navigation .wp-block-navigation__container{
+  padding-left:0!important;
+}
+.wp-block-navigation .wp-block-navigation-item__content{
+  padding:9px 11px!important;
+}
+header.wp-block-template-part .wp-block-group.alignwide{
+  max-width:1400px!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
+header .wp-block-site-title{
+  line-height:1.25!important;
+}
+.ipk-nav-contact .wp-block-navigation-item__label{
+  font-weight:700!important;
+  color:var(--dn-cyan)!important;
+}
+.ipk-nav-contact .wp-block-navigation-item__content:hover .wp-block-navigation-item__label{
+  color:#17212e!important;
+}
 
