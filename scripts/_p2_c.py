@@ -1,11 +1,23 @@
-# p2 restore part C (20.12): catalog index — full service list
+# p2 restore part C (20.12): catalog full list is already in final state
+# (built by earlier runs: top-6 + WP block + analytics + target-vk + SEO pages).
+# This part only verifies the order and reports; no replacements needed.
+import re
 CATINDEX = 'uslugi/index.html'
-
-_PATCHES_C = [
-    (CATINDEX, '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка и настройка WordPress на хостинге</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и SSL-сертификата</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-bazy-dannyh-wordpress/">Настройка подключения WordPress к базе данных</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/">Доработка WordPress и исправление ошибок</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotka-temy-wordpress-dizajn/">Доработка темы WordPress под дизайн сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/adaptaciya-wordpress-dlya-mobilnyh/">Адаптация сайта WordPress для мобильных устройств</a></li><li><a href="/uslugi/sozdanie-sajtov/uskorenie-wordpress/">Ускорение сайта WordPress и оптимизация загрузки</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-metrika/">Настройка Яндекс Метрики: цели и события</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/">Настройка Яндекс Директа для малого бизнеса</a></li><li><a href="/uslugi/sozdanie-sajtov/target-vk/">Таргетированная реклама ВКонтакте</a></li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-prodvizhenie-sajta/">SEO-продвижение сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-audit-sajta/">SEO-аудит сайта</a></li></ul>', '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a></li><li><a href="/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/">Интернет-магазин под ключ</a></li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка и настройка WordPress на хостинге</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и SSL-сертификата</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-bazy-dannyh-wordpress/">Настройка подключения WordPress к базе данных</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/">Доработка WordPress и исправление ошибок</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotka-temy-wordpress-dizajn/">Доработка темы WordPress под дизайн сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/adaptaciya-wordpress-dlya-mobilnyh/">Адаптация сайта WordPress для мобильных устройств</a></li><li><a href="/uslugi/sozdanie-sajtov/uskorenie-wordpress/">Ускорение сайта WordPress и оптимизация загрузки</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-metrika/">Настройка Яндекс Метрики: цели и события</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/">Настройка Яндекс Директа для малого бизнеса</a></li><li><a href="/uslugi/sozdanie-sajtov/target-vk/">Таргетированная реклама ВКонтакте</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li></ul>', 1, 'CATIDX FULL-UL'),
-]
-for _path, _old, _new, _n, _label in _PATCHES_C:
-    try:
-        _rep_file(_path, _old, _new, _n, _label)
-    except Exception as _e:
-        print(_label + ' FAIL: ' + repr(_e))
+try:
+    _s = open(CATINDEX, encoding='utf-8', errors='replace').read()
+    _uls = re.findall(r'<ul class="kc-svc-list">.*?</ul>', _s, re.S)
+    _full = max(_uls, key=len)
+    _slugs = re.findall(r'href="/uslugi/sozdanie-sajtov/([^/]+)/"', _full)
+    _exp = ['sozdanie-sajtov-pod-klyuch', 'zakazat-sozdanie-sajta', 'sajt-na-bitriks', 'sajt-na-tilde',
+            'internet-magazin-pod-klyuch', 'landing-na-zakaz', 'nastrojka-wordpress-na-hostinge',
+            'nastrojka-domena-dns-ssl', 'nastrojka-bazy-dannyh-wordpress', 'dorabotki-i-lechenie-wordpress',
+            'dorabotka-temy-wordpress-dizajn', 'adaptaciya-wordpress-dlya-mobilnyh', 'uskorenie-wordpress',
+            'tehnicheskaya-seo-nastrojka', 'nastrojka-yandex-metrika', 'nastrojka-yandex-direct',
+            'target-vk', 'seo-prodvizhenie-sajta', 'seo-audit-sajta']
+    if _slugs == _exp:
+        print('CATIDX FULL-UL: already applied (%d items)' % len(_slugs))
+    else:
+        print('CATIDX FULL-UL: order differs from expected (%d items)' % len(_slugs))
+        print('live order: %r' % _slugs)
+except Exception as _e:
+    print('CATIDX FULL-UL FAIL: ' + repr(_e))
