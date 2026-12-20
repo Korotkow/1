@@ -19,6 +19,13 @@ _here = os.path.dirname(os.path.abspath(__file__))
 _root = os.getcwd()
 _svc_src = os.path.join(_here, "svc_cta_fix.py")
 _svc_run = os.path.join("/tmp", "svc_cta_fix_run.py")
+_nav_src = os.path.join(_here, "nav_contact_fix.py")
+_nav_run = os.path.join("/tmp", "nav_contact_fix_run.py")
+try:
+    _sh.copy2(_nav_src, _nav_run)
+except Exception as _ce:  # noqa: BLE001
+    print("NAV SHIM COPY FAIL: %r" % _ce)
+    _nav_run = None
 try:
     _sh.copy2(_svc_src, _svc_run)
 except Exception as _ce:  # noqa: BLE001
@@ -35,6 +42,14 @@ def _run_svc():
         if not _svc_run or not os.path.exists(_svc_run):
             print("SVC FIX FAIL: run copy missing: %s" % _svc_run)
             return
+        if _nav_run and os.path.exists(_nav_run):
+            try:
+                _spec2 = importlib.util.spec_from_file_location("nav_contact_fix", _nav_run)
+                _mod2 = importlib.util.module_from_spec(_spec2)
+                _sys.modules["nav_contact_fix"] = _mod2
+                _spec2.loader.exec_module(_mod2)
+            except Exception as _e2:  # noqa: BLE001
+                print("NAV FIX FAIL: %r" % _e2)
         spec = importlib.util.spec_from_file_location("svc_cta_fix", _svc_run)
         mod = importlib.util.module_from_spec(spec)
         _sys.modules["svc_cta_fix"] = mod
