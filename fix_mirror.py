@@ -96,6 +96,12 @@ RE_JP_SCRIPT = re.compile(
 # wrapper, so browsers rendered it as visible text at the bottom of the page.
 # It is matched and removed only AFTER the tagged variants are gone, so a
 # well-formed inline script is never damaged by this pattern.
+# Kostya 20.12: the site title in the header (and the footer copy, og:site_name
+# and the Yoast WebSite schema name) must read "Услуги программиста удалённо".
+# Matches only where the phrase is directly followed by "<" or a quote (tag /
+# attribute / JSON boundaries), so body-text mentions are never touched.
+# The lookahead keeps the replacement idempotent across re-runs.
+RE_SITE_TITLE = re.compile(r"Услуги программиста(?=<|\\?\")")
 RE_JP_STATS_BARE = re.compile(
     r"[ \t]*_stq = window\._stq \|\| \[\];.*?//#\s*sourceURL=jetpack-stats-js-before[ \t\r\n]*",
     re.S,
@@ -218,6 +224,7 @@ nav_stats = {}
 link_removed = 0
 script_removed = 0
 jp_tag_removed = 0
+title_patched = 0
 for f in html_files:
     with open(f, encoding="utf-8", errors="replace") as fh:
         s = fh.read()
@@ -237,6 +244,8 @@ for f in html_files:
     s, n7 = RE_JP_SCRIPT.subn("", s)
     s, n8 = RE_JP_STATS_BARE.subn("", s)
     jp_tag_removed += n6 + n7 + n8
+    s, n_t = RE_SITE_TITLE.subn("Услуги программиста удалённо", s)
+    title_patched += n_t
     if 'ipk-dark-labels' not in s and '</body>' in s:
         j = s.rfind('</body>')
         s = s[:j] + DARK_LABELS_CSS + s[j:]
@@ -273,6 +282,7 @@ for f in no_nav[:20]:
 print("Dead <link> tags removed: %d" % link_removed)
 print("Plugin script/style tags removed: %d" % script_removed)
 print("Jetpack form tags removed: %d" % jp_tag_removed)
+print("Site-title phrase patched: %d occurrences" % title_patched)
 
 # --- ad label on the "Новые материалы" block removed (Kostya 07.12):
 # the label is no longer wanted on the homepage teasers.
