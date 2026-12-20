@@ -564,3 +564,19 @@ header .wp-block-site-title{
   color:#17212e!important;
 }
 
+
+/* ============================================================
+   HEADER TEL (20.12): телефон в мобильной шапке — БЕЗ рамки и фона,
+   номер как обычная ссылка. Перебивает инлайн-стиль на страницах.
+   ============================================================ */
+.ipk-header-tel{
+  border:none!important;
+  background:transparent!important;
+  padding:2px 2px!important;
+  box-shadow:none!important;
+}
+.ipk-header-tel:hover{
+  color:#0f7fbf!important;
+  border:none!important;
+  background:transparent!important;
+}
