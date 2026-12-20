@@ -103,6 +103,12 @@ RE_JP_SCRIPT = re.compile(
 # wrapper, so browsers rendered it as visible text at the bottom of the page.
 # It is matched and removed only AFTER the tagged variants are gone, so a
 # well-formed inline script is never damaged by this pattern.
+# Kostya 20.12: the site title in the header (and the footer copy, og:site_name
+# and the Yoast WebSite schema name) must read "Услуги программиста удалённо".
+# Matches only where the phrase is directly followed by "<" or a quote (tag /
+# attribute / JSON boundaries), so body-text mentions are never touched.
+# The lookahead keeps the replacement idempotent across re-runs.
+RE_SITE_TITLE = re.compile(r"Услуги программиста(?=<|\\?\")")
 RE_JP_STATS_BARE = re.compile(
     r"[ \t]*_stq = window\._stq \|\| \[\];.*?//#\s*sourceURL=jetpack-stats-js-before[ \t\r\n]*",
     re.S,
@@ -310,6 +316,7 @@ link_removed = 0
 script_removed = 0
 form_replaced = 0
 jp_tag_removed = 0
+title_patched = 0
 for f in html_files:
     with open(f, encoding="utf-8", errors="replace") as fh:
         s = fh.read()
@@ -337,6 +344,8 @@ for f in html_files:
     head_lit_fixed += n_head_lit
     form_replaced += n5
     jp_tag_removed += n6 + n7 + n8
+    s, n_t = RE_SITE_TITLE.subn("Услуги программиста удалённо", s)
+    title_patched += n_t
     if s != orig:
         with open(f, "w", encoding="utf-8") as fh:
             fh.write(s)
@@ -351,6 +360,7 @@ print("Dead <link> tags removed: %d" % link_removed)
 print("Plugin script/style tags removed: %d" % script_removed)
 print("Jetpack forms replaced with contacts note: %d" % form_replaced)
 print("Jetpack form tags removed: %d" % jp_tag_removed)
+print("Site-title phrase patched: %d occurrences" % title_patched)
 print("Escaped literal \\n before </head> repaired: %d" % head_lit_fixed)
 print("WP detox — Jetpack form shells unwrapped: %d (comments blocks removed: %d)"
       % (detox_stats.get("jp_shell", 0), detox_stats.get("comments", 0)))
@@ -441,7 +451,7 @@ def uslug_match(slug):
     return USLUG_DEFAULT
 
 cta_added = cta_skipped = 0
-ccta_deduped = 0
+cta_deduped = 0
 broken_fixed = 0
 if os.path.exists("post-sitemap.xml"):
     post_urls = [
@@ -524,4 +534,3 @@ if _r2.returncode != 0:
 # --- part 2 executed in the same globals (kept small for API pushes) ---
 _p2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_mirror_p2.py")
 exec(compile(open(_p2, encoding="utf-8").read(), _p2, "exec"))
-
