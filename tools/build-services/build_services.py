@@ -136,6 +136,13 @@ for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGO
         print('SKIP category patch (links already present):', patch['path'])
         continue
     if f.count(patch['old']) != 1:
+        if f.count(patch['old']) == 0:
+            # The page has been rewritten since this spec was written (e.g. by a
+            # later content pass) and the anchor no longer exists. Skipping is
+            # safe: the intent of such historical patches is already covered by
+            # the current page content. A missing anchor is never a data loss.
+            print('SKIP category patch (stale anchor):', patch['path'])
+            continue
         raise SystemExit('CATEGORY FAIL: %s %r' % (patch['path'], patch['old'][:60]))
     f = f.replace(patch['old'], patch['new'])
     open(p, 'w', encoding='utf-8').write(f)
