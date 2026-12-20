@@ -24,6 +24,9 @@ jobs:
       - name: Apply fixes
         run: python3 main-repo/scripts/fix_mirror.py
 
+      - name: Remove helper checkout from published tree
+        run: rm -rf main-repo
+
       - name: Commit and push
         run: |
           git config user.name "mirror-fix-bot"
