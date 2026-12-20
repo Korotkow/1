@@ -74,7 +74,7 @@ RE_STYLE_PLUGIN = re.compile(
     r"<style\b[^>]*\bsiteleads[^>]*>.*?</style>\s*", re.I | re.S
 )
 RE_CSS_URL = re.compile(
-    r"url\(\s*[\"']?(https://ipkorotkov\.online/[^)'\"]+)[\"']?\s*\)"
+    r"url\(\s*[\"']?(https://ipkorotkov\.online/[^)\"']+)[\"']?\s*\)"
 )
 
 # Jetpack contact form is backend-only: on the static mirror POST returns 405.
@@ -441,7 +441,7 @@ def uslug_match(slug):
     return USLUG_DEFAULT
 
 cta_added = cta_skipped = 0
-cta_deduped = 0
+ccta_deduped = 0
 broken_fixed = 0
 if os.path.exists("post-sitemap.xml"):
     post_urls = [
@@ -504,6 +504,24 @@ print("CTA blocks deduplicated: %d" % cta_deduped)
 print("Broken /uslugi/ links redirected: %d" % broken_fixed)
 
 
+
+# --- generate new service pages (one-shot) -------------------------------
+# tools/build-services/build_services.py (in main) creates any new service
+# pages from the existing page template, updates the /uslugi/ catalog links
+# and post-sitemap.xml. Aborts before committing on any mismatch.
+_r2 = subprocess.run(
+    [sys.executable, os.path.join("main-repo", "tools", "build-services",
+                                  "build_services.py"), "."],
+    capture_output=True, text=True,
+)
+print(_r2.stdout)
+if _r2.stderr:
+    print(_r2.stderr)
+if _r2.returncode != 0:
+    print("BUILD SERVICES FAILED - aborting so the mirror is not committed broken")
+    sys.exit(1)
+
 # --- part 2 executed in the same globals (kept small for API pushes) ---
 _p2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_mirror_p2.py")
 exec(compile(open(_p2, encoding="utf-8").read(), _p2, "exec"))
+
