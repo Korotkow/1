@@ -1,6 +1,7 @@
 # p2 restore part E (20.12): mobile header phone next to the burger
 # v3 (14:2x): no inline display:none — inline style beats @media CSS and kept
 # the button hidden on mobile. Hiding now lives only in the CSS class.
+# v4 (15:0x): borderless button — no border/background/padding frame.
 import glob as _p2_glob
 
 TEL_HTML = ('<a class="ipk-header-tel" href="tel:+79641519362" '
@@ -11,9 +12,9 @@ STYLE_TAG = ('<style id="ipk-header-tel-css">'
              '.ipk-header-tel{display:none}'
              '@media (max-width:782px){'
              '.ipk-header-tel{display:inline-flex;align-items:center;margin-left:auto;margin-right:10px;'
-             'padding:7px 12px;border:1px solid #d7e0e9;border-radius:10px;background:rgba(255,255,255,.94);'
+             'padding:2px 4px;'
              'color:#33455c;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}'
-             '.ipk-header-tel:hover{color:#0f7fbf;border-color:#b9c9d9}'
+             '.ipk-header-tel:hover{color:#0f7fbf}'
              '}</style>')
 # fix previously inserted buttons that carry the inline style
 _BAD_ATTR = ('tel:+79641519362" style="display:none" aria-label',)
