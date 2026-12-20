@@ -1,0 +1,38 @@
+# p2 restore part E (20.12): mobile header phone next to the burger
+import glob as _p2_glob
+
+TEL_HTML = ('<a class="ipk-header-tel" href="tel:+79641519362" style="display:none" '
+            'aria-label="Позвонить: +7-964-151-93-62">+7-964-151-93-62</a>')
+NAV_ANCHOR = '<nav class="is-responsive items-justified-right'
+STYLE_TAG = ('<style id="ipk-header-tel-css">'
+             '.ipk-header-tel{display:none}'
+             '@media (max-width:782px){'
+             '.ipk-header-tel{display:inline-flex;align-items:center;margin-left:auto;margin-right:10px;'
+             'padding:7px 12px;border:1px solid #d7e0e9;border-radius:10px;background:rgba(255,255,255,.94);'
+             'color:#33455c;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}'
+             '.ipk-header-tel:hover{color:#0f7fbf;border-color:#b9c9d9}'
+             '}</style>')
+
+_tel_ins = _tel_skip = _st_ins = _st_skip = 0
+for _f in _p2_glob.glob('**/*.html', recursive=True):
+    if not os.path.isfile(_f):
+        continue
+    with open(_f, encoding='utf-8', errors='replace') as _fh:
+        _s = _fh.read()
+    _ch = False
+    if STYLE_TAG not in _s and '</head>' in _s:
+        _s = _s.replace('</head>', STYLE_TAG + '</head>', 1)
+        _ch = True
+        _st_ins += 1
+    elif STYLE_TAG in _s:
+        _st_skip += 1
+    if NAV_ANCHOR in _s and TEL_HTML not in _s:
+        _s = _s.replace(NAV_ANCHOR, TEL_HTML + NAV_ANCHOR, 1)
+        _ch = True
+        _tel_ins += 1
+    elif TEL_HTML in _s:
+        _tel_skip += 1
+    if _ch:
+        with open(_f, 'w', encoding='utf-8') as _fh:
+            _fh.write(_s)
+print('HEADER TEL: elements inserted %d (skip %d), styles %d (skip %d)' % (_tel_ins, _tel_skip, _st_ins, _st_skip))
