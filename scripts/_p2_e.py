@@ -4,6 +4,7 @@ import glob as _p2_glob
 TEL_HTML = ('<a class="ipk-header-tel" href="tel:+79641519362" style="display:none" '
             'aria-label="Позвонить: +7-964-151-93-62">+7-964-151-93-62</a>')
 NAV_ANCHOR = '<nav class="is-responsive items-justified-right'
+NAV_ALT = '<nav class="items-justified-right'
 STYLE_TAG = ('<style id="ipk-header-tel-css">'
              '.ipk-header-tel{display:none}'
              '@media (max-width:782px){'
@@ -13,7 +14,7 @@ STYLE_TAG = ('<style id="ipk-header-tel-css">'
              '.ipk-header-tel:hover{color:#0f7fbf;border-color:#b9c9d9}'
              '}</style>')
 
-_tel_ins = _tel_skip = _st_ins = _st_skip = 0
+_tel_ins = _tel_skip = _tel_none = _st_ins = _st_skip = 0
 for _f in _p2_glob.glob('**/*.html', recursive=True):
     if not os.path.isfile(_f):
         continue
@@ -26,13 +27,18 @@ for _f in _p2_glob.glob('**/*.html', recursive=True):
         _st_ins += 1
     elif STYLE_TAG in _s:
         _st_skip += 1
-    if NAV_ANCHOR in _s and TEL_HTML not in _s:
-        _s = _s.replace(NAV_ANCHOR, TEL_HTML + NAV_ANCHOR, 1)
-        _ch = True
-        _tel_ins += 1
-    elif TEL_HTML in _s:
+    if TEL_HTML not in _s:
+        if NAV_ANCHOR in _s:
+            _s = _s.replace(NAV_ANCHOR, TEL_HTML + NAV_ANCHOR, 1)
+            _tel_ins += 1
+        elif NAV_ALT in _s:
+            _s = _s.replace(NAV_ALT, TEL_HTML + NAV_ALT, 1)
+            _tel_ins += 1
+        else:
+            _tel_none += 1
+    else:
         _tel_skip += 1
     if _ch:
         with open(_f, 'w', encoding='utf-8') as _fh:
             _fh.write(_s)
-print('HEADER TEL: elements inserted %d (skip %d), styles %d (skip %d)' % (_tel_ins, _tel_skip, _st_ins, _st_skip))
+print('HEADER TEL: elements inserted %d (skip %d, no-anchor %d), styles %d (skip %d)' % (_tel_ins, _tel_skip, _tel_none, _st_ins, _st_skip))
