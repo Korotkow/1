@@ -122,6 +122,184 @@ if TV_BODY:
         print('TARGET-VK FAIL: %r' % _e)
 
 
+
+# --- rebrand (20.12): раздел «Создание сайтов и WordPress» -> «Сайты» -------------------
+# WordPress остаётся платформой и набором услуг, но уходит из названия раздела.
+# Новые услуги: sajt-na-bitriks (1С-Битрикс) и sajt-na-tilde (Тильда) в этой же категории.
+REN_OLD = 'Создание сайтов и WordPress'
+REN_NEW = 'Создание сайтов'
+_ren_files = _ren_n = 0
+for f in html_files:
+    if not os.path.isfile(f):
+        continue
+    with open(f, encoding='utf-8', errors='replace') as fh:
+        _s = fh.read()
+    _n = _s.count(REN_OLD)
+    if not _n:
+        continue
+    _s = _s.replace(REN_OLD, REN_NEW)
+    with open(f, 'w', encoding='utf-8') as fh:
+        fh.write(_s)
+    _ren_files += 1
+    _ren_n += _n
+print('SITES REBRAND: %d occurrence(s) in %d file(s)' % (_ren_n, _ren_files))
+
+
+def _rep_file(path, old, new, n, label):
+    """Идемпотентная точная замена: ошибка при несовпадении числа якорей."""
+    if not os.path.isfile(path):
+        print(label + ': FILE MISSING: ' + path)
+        return
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        _s = fh.read()
+    if old not in _s and new in _s:
+        print(label + ': already applied')
+        return
+    _c = _s.count(old)
+    if _c != n:
+        raise RuntimeError(label + ': anchor count ' + str(_c) + ' != ' + str(n))
+    _s = _s.replace(old, new)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(_s)
+    print(label + ': ' + str(n) + ' replacement(s)')
+
+
+NL = chr(10)
+TA = chr(9)
+CATPAGE = 'uslugi/sozdanie-sajtov/index.html'
+CATINDEX = 'uslugi/index.html'
+HOMEPAGE = 'index.html'
+
+
+
+def _publish_service(slug, title, desc, h1, new_date, og_image, body_module, label, cat_label=None):
+    """Публикация услуги по шаблону target-vk (идемпотентно)."""
+    _tpl = 'uslugi/sozdanie-sajtov/target-vk/index.html'
+    _page = os.path.join('uslugi', 'sozdanie-sajtov', slug, 'index.html')
+    _url = 'https://ipkorotkov.online/uslugi/sozdanie-sajtov/' + slug + '/'
+    _body_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), body_module)
+    _g = {}
+    exec(compile(open(_body_src, encoding='utf-8').read(), _body_src, 'exec'), _g)
+    _body = _g['BODY']
+    if os.path.isfile(_page) and slug in open(_page, encoding='utf-8', errors='replace').read():
+        print(label + ': page already present, skip')
+    else:
+        _s = open(_tpl, encoding='utf-8').read()
+        for _old, _new, _cnt in [
+            ('target-vk', slug, 7),
+            (TV_TITLE, title, 3),
+            (TV_DESC, desc, 3),
+            (TV_H1, h1, 2),
+            (NEW_DATE_TV, new_date, 3),
+            ('covers/cover-analytics.webp', og_image, 1),
+        ]:
+            _c = _s.count(_old)
+            if _c != _cnt:
+                raise RuntimeError(label + ': template anchor count mismatch for ' + _old[:40])
+            _s = _s.replace(_old, _new)
+        _start = ('<div class="entry-content alignfull wp-block-post-content has-global-padding '
+                  'is-layout-constrained wp-block-post-content-is-layout-constrained">' + NL)
+        _end = (NL + '</div>' + NL + TA + '</div>' + NL + TA + NL + '</main>')
+        _i = _s.index(_start) + len(_start)
+        _j = _s.index(_end, _i)
+        _s = _s[:_i] + _body + _s[_j:]
+        os.makedirs(os.path.dirname(_page), exist_ok=True)
+        with open(_page, 'w', encoding='utf-8') as _fh:
+            _fh.write(_s)
+        print(label + ': page built (' + str(len(_s)) + ' bytes)')
+    _smf = 'post-sitemap.xml'
+    _sm = open(_smf, encoding='utf-8').read()
+    if _url in _sm:
+        print(label + ': post-sitemap already has URL')
+    else:
+        _blk = (NL + TA + '<url>' + NL + TA * 2 + '<loc>' + _url + '</loc>'
+                + NL + TA * 2 + '<lastmod>' + new_date + '</lastmod>' + NL + TA + '</url>' + NL)
+        _idx = _sm.find('</urlset>')
+        _sm = _sm[:_idx] + _blk + _sm[_idx:]
+        with open(_smf, 'w', encoding='utf-8') as _fh:
+            _fh.write(_sm)
+        print(label + ': post-sitemap URL added')
+    _li = '<li><a href="/uslugi/sozdanie-sajtov/' + slug + '/">' + (cat_label or h1.split(':')[0]) + '</a></li>'
+    _ci = open(CATINDEX, encoding='utf-8', errors='replace').read()
+    if _li in _ci:
+        print(label + ': catalog li already present')
+    else:
+        print(label + ': WARN catalog li missing (expected from FULL-UL patch)')
+
+
+NEW_DATE_SITES = '2026-12-20T10:30:00+00:00'
+_publish_service(
+    'sajt-na-bitriks',
+    'Сайт на 1С-Битрикс под ключ — разработка и настройка | Коротков',
+    'Разработка сайта на 1С-Битрикс под ключ: структура, каталог, интеграция с 1С, интернет-магазин. Оценка и цена до старта, удалённо.',
+    'Сайт на 1С-Битрикс под ключ',
+    NEW_DATE_SITES,
+    'covers/cover-bitrix.webp',
+    'publish_bitrix_body.py',
+    'BITRIX',
+    'Сайт на 1С-Битрикс',
+)
+_publish_service(
+    'sajt-na-tilde',
+    'Сайт на Тильде (Tilda) — создание и настройка | Коротков',
+    'Создание сайта на Тильде: структура, дизайн блоков, домен и SSL, Яндекс Метрика, заявки в Telegram. Базовая SEO-подготовка.',
+    'Сайт на Тильде: создание и настройка',
+    NEW_DATE_SITES,
+    'covers/cover-tilda.webp',
+    'publish_tilda_body.py',
+    'TILDA',
+    'Сайт на Тильде',
+)
+
+
+# --- точечные правки: категорийная страница, каталог услуг, главная ---------------------
+# Каждый патч — отдельно: падение одного не блокирует остальные.
+_SITES_PATCHES = [
+    (CATPAGE, 'Создание сайтов и WordPress — услуги веб-разработки | Коротков', 'Создание сайтов: WordPress, Bitrix, Tilda — услуги | Коротков', 3, 'CAT TITLE'),
+    (CATPAGE, 'Создание сайтов и лендингов, настройка, доработка и исправление ошибок WordPress. Услуги веб-разработки с согласованием задач и результата.', 'Создание сайтов и лендингов: WordPress, Bitrix и Tilda. Настройка, доработка, SEO и реклама. Согласуем задачу и цену до старта.', 3, 'CAT DESC'),
+    (CATPAGE, 'В этом разделе собраны работы с сайтами на WordPress: создание и настройка, исправление конкретных ошибок, адаптация интерфейса и базовая техническая подготовка. Доступность каждой задачи определяется по текущей теме, плагинам, хостингу и исходным материалам.', 'В этом разделе собраны работы с сайтами: создание и настройка на WordPress, Bitrix и Tilda, исправление конкретных ошибок, адаптация интерфейса и базовая техническая подготовка. Доступность каждой задачи определяется по текущей платформе, хостингу и исходным материалам.', 1, 'CAT INTRO'),
+    (CATPAGE, 'Доработка и качество работы сайта', 'WordPress и доработка сайта', 1, 'CAT H3-2'),
+    (CATPAGE, '<ul class="wp-block-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайта или лендинга на WordPress</a> — структура страниц, оформление и согласованные функции.</li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a> — одностраничный сайт под задачу: оффер, заявки, мобильная версия и Метрика.</li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка WordPress на хостинге</a> — первичная настройка и проверка запуска.</li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и HTTPS</a> — подключение домена к хостингу и проверка сертификата.</li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a> — от структуры страниц до технической настройки и запуска.</li><li><a href="/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/">Интернет-магазин под ключ</a> — каталог, карточки товаров, корзина и оформление заказов.</li></ul>', '<ul class="wp-block-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайта или лендинга на WordPress</a> — структура страниц, оформление и согласованные функции.</li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a> — от структуры страниц до технической настройки и запуска.</li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a> — одностраничный сайт под задачу: оффер, заявки, мобильная версия и Метрика.</li><li><a href="/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/">Интернет-магазин под ключ</a> — каталог, карточки товаров, корзина и оформление заказов.</li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a> — каталог, интеграция с 1С и корпоративный сайт на полноценной CMS.</li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a> — быстрый запуск лендинга или визитки на конструкторе.</li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка WordPress на хостинге</a> — первичная настройка и проверка запуска.</li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и HTTPS</a> — подключение домена к хостингу и проверка сертификата.</li></ul>', 1, 'CAT UL1'),
+    (CATINDEX, '01 · САЙТЫ И WORDPRESS', '01 · САЙТЫ', 1, 'CATIDX KICKER'),
+    (CATINDEX, 'Разработка сайтов и лендингов, установка и настройка WordPress, исправление ошибок, доработка темы, адаптация мобильной версии и базовая техническая подготовка.', 'Разработка сайтов и лендингов на WordPress, Bitrix и Tilda, исправление ошибок, доработка темы, адаптация мобильной версии и базовая техническая подготовка.', 1, 'CATIDX DESC'),
+    (CATINDEX, '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка и настройка WordPress на хостинге</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и SSL-сертификата</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-bazy-dannyh-wordpress/">Настройка подключения WordPress к базе данных</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/">Доработка WordPress и исправление ошибок</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotka-temy-wordpress-dizajn/">Доработка темы WordPress под дизайн сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/adaptaciya-wordpress-dlya-mobilnyh/">Адаптация сайта WordPress для мобильных устройств</a></li><li><a href="/uslugi/sozdanie-sajtov/uskorenie-wordpress/">Ускорение сайта WordPress и оптимизация загрузки</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li></ul>', '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a></li><li><a href="/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/">Интернет-магазин под ключ</a></li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a></li></ul>', 1, 'CATIDX TOP-UL'),
+    (CATINDEX, '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка и настройка WordPress на хостинге</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и SSL-сертификата</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-bazy-dannyh-wordpress/">Настройка подключения WordPress к базе данных</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/">Доработка WordPress и исправление ошибок</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotka-temy-wordpress-dizajn/">Доработка темы WordPress под дизайн сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/adaptaciya-wordpress-dlya-mobilnyh/">Адаптация сайта WordPress для мобильных устройств</a></li><li><a href="/uslugi/sozdanie-sajtov/uskorenie-wordpress/">Ускорение сайта WordPress и оптимизация загрузки</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-metrika/">Настройка Яндекс Метрики: цели и события</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/">Настройка Яндекс Директа для малого бизнеса</a></li><li><a href="/uslugi/sozdanie-sajtov/target-vk/">Таргетированная реклама ВКонтакте</a></li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-prodvizhenie-sajta/">SEO-продвижение сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-audit-sajta/">SEO-аудит сайта</a></li></ul>', '<ul class="kc-svc-list"><li><a href="/uslugi/sozdanie-sajtov/sozdanie-sajtov-pod-klyuch/">Создание сайтов и лендингов на WordPress</a></li><li><a href="/uslugi/sozdanie-sajtov/zakazat-sozdanie-sajta/">Заказать создание сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a></li><li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a></li><li><a href="/uslugi/sozdanie-sajtov/internet-magazin-pod-klyuch/">Интернет-магазин под ключ</a></li><li><a href="/uslugi/sozdanie-sajtov/landing-na-zakaz/">Лендинг на заказ</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка и настройка WordPress на хостинге</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-domena-dns-ssl/">Настройка домена, DNS и SSL-сертификата</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-bazy-dannyh-wordpress/">Настройка подключения WordPress к базе данных</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotki-i-lechenie-wordpress/">Доработка WordPress и исправление ошибок</a></li><li><a href="/uslugi/sozdanie-sajtov/dorabotka-temy-wordpress-dizajn/">Доработка темы WordPress под дизайн сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/adaptaciya-wordpress-dlya-mobilnyh/">Адаптация сайта WordPress для мобильных устройств</a></li><li><a href="/uslugi/sozdanie-sajtov/uskorenie-wordpress/">Ускорение сайта WordPress и оптимизация загрузка</a></li><li><a href="/uslugi/sozdanie-sajtov/tehnicheskaya-seo-nastrojka/">Техническая SEO-настройка сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-metrika/">Настройка Яндекс Метрики: цели и события</a></li><li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/">Настройка Яндекс Директа для малого бизнеса</a></li><li><a href="/uslugi/sozdanie-sajtov/target-vk/">Таргетированная реклама ВКонтакте</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-prodvizhenie-sajta/">SEO-продвижение сайта</a></li><li><a href="/uslugi/sozdanie-sajtov/seo-audit-sajta/">SEO-аудит сайта</a></li></ul>', 1, 'CATIDX FULL-UL'),
+    (HOMEPAGE, '<h3>Сайты и WordPress</h3>', '<h3>Сайты</h3>', 1, 'HOME H3'),
+    (HOMEPAGE, 'Сайты на WordPress, Python-скрипты, сбор и обработка данных, VPS и серверы, 3D-моделирование деталей.', 'Сайты на WordPress, Bitrix и Tilda, Python-скрипты, сбор и обработка данных, VPS и серверы, 3D-моделирование деталей.', 1, 'HOME LEAD'),
+]
+for _path, _old, _new, _n, _label in _SITES_PATCHES:
+    try:
+        _rep_file(_path, _old, _new, _n, _label)
+    except Exception as _e:
+        print(_label + ' FAIL: ' + repr(_e))
+
+
+def _li_insert(path, after_anchor, new_li, label):
+    """Идемпотентная вставка li после якоря (однократно)."""
+    if not os.path.isfile(path):
+        print(label + ': FILE MISSING: ' + path)
+        return
+    _s = open(path, encoding='utf-8', errors='replace').read()
+    if new_li in _s:
+        print(label + ': li already present')
+        return
+    _c = _s.count(after_anchor)
+    if _c != 1:
+        print(label + ': WARN anchor count ' + str(_c) + ' != 1, skipped')
+        return
+    _s = _s.replace(after_anchor, after_anchor + new_li, 1)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(_s)
+    print(label + ': li inserted')
+
+
+_LI_BITRIX = '<li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a></li>'
+_LI_TILDA = '<li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a></li>'
+_li_insert(CATINDEX, '<li><a href="/uslugi/sozdanie-sajtov/nastrojka-yandex-direct/">Настройка Яндекс Директа для малого бизнеса</a></li>', _LI_BITRIX + _LI_TILDA, 'CATIDX NEW-LI')
+_LI_CAT_BITRIX = '<li><a href="/uslugi/sozdanie-sajtov/sajt-na-bitriks/">Сайт на 1С-Битрикс</a> — каталог, интеграция с 1С и корпоративный сайт на полноценной CMS.</li>'
+_LI_CAT_TILDA = '<li><a href="/uslugi/sozdanie-sajtov/sajt-na-tilde/">Сайт на Тильде</a> — быстрый запуск лендинга или визитки на конструкторе.</li>'
+_li_insert(CATPAGE, '<li><a href="/uslugi/sozdanie-sajtov/nastrojka-wordpress-na-hostinge/">Установка WordPress на хостинге</a>', _LI_CAT_BITRIX + _LI_CAT_TILDA, 'CATPAGE NEW-LI')
+
 # --- bump dark-neon.css version after stylesheet update -------------------
 _css_bumped = 0
 for f in html_files:
