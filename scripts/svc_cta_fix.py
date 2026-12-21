@@ -84,7 +84,6 @@ def patch_service_page(s):
         if RE_EARLY_SEC.search(s) and RE_EARLY_SEC.search(s).group(0) != fresh:
             s = RE_EARLY_SEC.sub(lambda m: fresh, s, count=1)
             notes.append('early=updated')
-            m_end += len(fresh) - len(RE_EARLY_SEC.search(s).group(0)) if False else 0
     else:
         p = RE_FIRST_P.search(s, ec)
         if not p:
@@ -92,7 +91,6 @@ def patch_service_page(s):
         ins = _svc_cta('early', SVC_CTA_EARLY)
         s = s[:p.end()] + NL + ins + s[p.end():]
         notes.append('early=1')
-        m_end += len(ins) + 1
     if 'ipk-cta-mid' not in s:
         h1p = s.find('<h1 class="wp-block-post-title"', m_start)
         mid_point = (h1p + m_end) // 2
@@ -288,6 +286,26 @@ CONTENT_PATCHES = [
      '"name":"Чат-бот для бизнеса: заявки, рассылки и поддержка | Коротков",',
      '"name":"ИИ-бот и чат-бот для бизнеса: разработка на заказ | Коротков",',
      '"name":"ИИ-бот и чат-бот для бизнеса: разработка на заказ | Коротков",'),
+    ("SKR-TITLE",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     '<title>Скрипты на заказ: написать скрипт для автоматизации | Помощь специалиста</title>',
+     '<title>Скрипты на заказ: скрипты для автоматизации | Помощь специалиста</title>',
+     '<title>Скрипты на заказ: скрипты для автоматизации'),
+    ("SKR-OG",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     'property="og:title" content="Скрипты на заказ: написать скрипт для автоматизации | Помощь специалиста"',
+     'property="og:title" content="Скрипты на заказ: скрипты для автоматизации | Помощь специалиста"',
+     'og:title" content="Скрипты на заказ: скрипты для автоматизации'),
+    ("SKR-JSONLD",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     '"name":"Скрипты на заказ: написать скрипт для автоматизации | Помощь специалиста"',
+     '"name":"Скрипты на заказ: скрипты для автоматизации | Помощь специалиста"',
+     '"name":"Скрипты на заказ: скрипты для автоматизации'),
+    ("SKR-LEAD",
+     os.path.join("uslugi", "programmirovanie-avtomatizaciya", "skripty-na-zakaz", "index.html"),
+     'Я пишу небольшие скрипты под конкретную задачу: обработка файлов, сбор данных с сайтов, автоматизация рутины в таблицах и почте.',
+     'Я пишу небольшие скрипты для автоматизации под конкретную задачу: обработка файлов, сбор данных с сайтов, автоматизация рутины в таблицах и почте.',
+     'скрипты для автоматизации под конкретную задачу'),
 ]
 
 for _tag, _pg, _old, _new, _idem in CONTENT_PATCHES:
