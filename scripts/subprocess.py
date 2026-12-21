@@ -31,6 +31,13 @@ try:
 except Exception as _ce:  # noqa: BLE001
     print("SVC SHIM COPY FAIL: %r" % _ce)
     _svc_run = None
+_art_src = os.path.join(_here, "article_suffix_fix.py")
+_art_run = os.path.join("/tmp", "article_suffix_fix_run.py")
+try:
+    _sh.copy2(_art_src, _art_run)
+except Exception as _ce:  # noqa: BLE001
+    print("ART SHIM COPY FAIL: %r" % _ce)
+    _art_run = None
 
 
 def _run_svc():
@@ -54,6 +61,14 @@ def _run_svc():
         mod = importlib.util.module_from_spec(spec)
         _sys.modules["svc_cta_fix"] = mod
         spec.loader.exec_module(mod)
+        if _art_run and os.path.exists(_art_run):
+            try:
+                _spec3 = importlib.util.spec_from_file_location("article_suffix_fix", _art_run)
+                _mod3 = importlib.util.module_from_spec(_spec3)
+                _sys.modules["article_suffix_fix"] = _mod3
+                _spec3.loader.exec_module(_mod3)
+            except Exception as _e3:  # noqa: BLE001
+                print("ART FIX FAIL: %r" % _e3)
     except Exception as _e:  # noqa: BLE001
         print("SVC FIX FAIL: %r" % _e)
         raise
