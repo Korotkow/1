@@ -303,3 +303,30 @@ for _tag, _pg, _old, _new, _idem in CONTENT_PATCHES:
         continue
     open(_pg, "w", encoding="utf-8").write(_s.replace(_old, _new))
     print(_tag + " PATCH: applied")
+
+# 21.12.2026 - BRAND SUFFIX: replace the "| Коротков" title suffix with
+# "| Помощь специалиста" on all pages under /uslugi/ (titles, og:title,
+# twitter:title, JSON-LD names). Idempotent by nature: after replacement the
+# old pattern is gone. Footer copyright ("© 2026 Коротков Константин") does
+# not match the pattern and stays untouched.
+BRAND_OLD = " | Коротков"
+BRAND_NEW = " | Помощь специалиста"
+_brand_files = 0
+_brand_subs = 0
+if os.path.isdir("uslugi"):
+    for _root, _dirs, _files in os.walk("uslugi"):
+        for _fn in _files:
+            if not _fn.endswith(".html"):
+                continue
+            _path = os.path.join(_root, _fn)
+            try:
+                _s = open(_path, encoding="utf-8").read()
+            except Exception:
+                continue
+            _n = _s.count(BRAND_OLD)
+            if not _n:
+                continue
+            open(_path, "w", encoding="utf-8").write(_s.replace(BRAND_OLD, BRAND_NEW))
+            _brand_files += 1
+            _brand_subs += _n
+print("BRAND SUFFIX: replaced %d occurrence(s) in %d file(s) under uslugi/" % (_brand_subs, _brand_files))
