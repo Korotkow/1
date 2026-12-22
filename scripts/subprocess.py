@@ -31,6 +31,13 @@ try:
 except Exception as _ce:  # noqa: BLE001
     print("SVC SHIM COPY FAIL: %r" % _ce)
     _svc_run = None
+_1c_src = os.path.join(_here, "1c_demand_patches.py")
+_1c_run = os.path.join("/tmp", "1c_demand_patches_run.py")
+try:
+    _sh.copy2(_1c_src, _1c_run)
+except Exception as _ce:  # noqa: BLE001
+    print("1C SHIM COPY FAIL: %r" % _ce)
+    _1c_run = None
 _art_src = os.path.join(_here, "article_suffix_fix.py")
 _art_run = os.path.join("/tmp", "article_suffix_fix_run.py")
 try:
