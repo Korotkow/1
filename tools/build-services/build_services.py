@@ -28,8 +28,10 @@ from spec11 import SERVICES_K, CATALOG_INSERTS_K, CATEGORY_PATCHES_K, SITEMAP_UR
 from spec12 import SERVICES_L, CATALOG_INSERTS_L, CATEGORY_PATCHES_L, SITEMAP_URLS_L, NEW_DATE_L
 from spec13 import SERVICES_M, CATALOG_INSERTS_M, CATEGORY_PATCHES_M, SITEMAP_URLS_M, NEW_DATE_M
 from spec14 import SERVICES_N, CATALOG_INSERTS_N, CATEGORY_PATCHES_N, SITEMAP_URLS_N, NEW_DATE_N
+from spec15 import SERVICES_O, CATALOG_INSERTS_O, CATEGORY_PATCHES_O, SITEMAP_URLS_O, NEW_DATE_O
+from spec16 import SERVICES_P, SITEMAP_URLS_P, NEW_DATE_P
 
-NEW_DATE = NEW_DATE_N
+NEW_DATE = NEW_DATE_P
 
 SERVICES = {}
 SERVICES.update(SERVICES_A)
@@ -46,6 +48,8 @@ SERVICES.update(SERVICES_K)
 SERVICES.update(SERVICES_L)
 SERVICES.update(SERVICES_M)
 SERVICES.update(SERVICES_N)
+SERVICES.update(SERVICES_O)
+SERVICES.update(SERVICES_P)
 
 BS = chr(92)  # обратный слеш, чтобы не путать экранирование в исходнике
 
@@ -108,7 +112,7 @@ for slug, sp in SERVICES.items():
     s = rep(s, old_item, new_item, 1)
     s = rep(s, '2026-11-24T22:12:52+00:00', NEW_DATE, 1)
     s = rep(s, '2026-11-29T13:09:49+00:00', NEW_DATE, 2)
-    s = rep(s, 'Базовая техническая SEO-настройка WordPress | Коротков', sp['title'], 3)
+    s = rep(s, 'Базовая техническая SEO-настройка WordPress | Помощь специалиста', sp['title'], 3)
     s = rep(s, 'Базовая проверка WordPress: robots.txt, sitemap, Title, Description, canonical, robots и внутренние ссылки. Без обещаний позиций и массовой индексации.', sp['desc'], 3)
     s = rep(s, 'Техническая SEO-настройка сайта и подготовка к индексации', sp['h1'], 2)
     start = '<div class="entry-content alignfull wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">' + chr(10)
@@ -122,7 +126,7 @@ for slug, sp in SERVICES.items():
     print('OK page:', cat + '/' + slug)
 
 # Правки страниц категорий: направления становятся ссылками, новые направления в списки
-for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGORY_PATCHES_F + CATEGORY_PATCHES_G + CATEGORY_PATCHES_H + CATEGORY_PATCHES_I + CATEGORY_PATCHES_J + CATEGORY_PATCHES_K + CATEGORY_PATCHES_L + CATEGORY_PATCHES_M + CATEGORY_PATCHES_N:
+for patch in CATEGORY_PATCHES + CATEGORY_PATCHES_D + CATEGORY_PATCHES_E + CATEGORY_PATCHES_F + CATEGORY_PATCHES_G + CATEGORY_PATCHES_H + CATEGORY_PATCHES_I + CATEGORY_PATCHES_J + CATEGORY_PATCHES_K + CATEGORY_PATCHES_L + CATEGORY_PATCHES_M + CATEGORY_PATCHES_N + CATEGORY_PATCHES_O:
     p = os.path.join(ROOT, patch['path'])
     f = open(p, encoding='utf-8').read()
     if patch['new'] in f:
@@ -160,12 +164,12 @@ print('OK contact blocks added:', added)
 CATALOG = os.path.join(ROOT, 'uslugi', 'index.html')
 c = open(CATALOG, encoding='utf-8').read()
 changed = False
-CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E + CATALOG_INSERTS_F + CATALOG_INSERTS_G + CATALOG_INSERTS_H + CATALOG_INSERTS_I + CATALOG_INSERTS_J + CATALOG_INSERTS_K + CATALOG_INSERTS_L + CATALOG_INSERTS_M + CATALOG_INSERTS_N
+CATALOG_INSERTS = CATALOG_INSERTS + CATALOG_INSERTS_C + CATALOG_INSERTS_D + CATALOG_INSERTS_E + CATALOG_INSERTS_F + CATALOG_INSERTS_G + CATALOG_INSERTS_H + CATALOG_INSERTS_I + CATALOG_INSERTS_J + CATALOG_INSERTS_K + CATALOG_INSERTS_L + CATALOG_INSERTS_M + CATALOG_INSERTS_N + CATALOG_INSERTS_O
 
 for ins in CATALOG_INSERTS:
     # Вставка могла быть расширена следующими пунктами каталога.
     # Сравниваем ссылки в новой и старой версиях фрагмента: это работает
-    # и для старых пунктов без href (например, «SQL Server для 1С»).    
+    # и для старых пунктов без href (например, «SQL Server для 1С").    
     old_hrefs = set(re.findall(r'href="([^"]+)"', ins['old']))
     new_hrefs = set(re.findall(r'href="([^"]+)"', ins['new']))
     added_hrefs = new_hrefs - old_hrefs
@@ -183,7 +187,7 @@ print('OK catalog')
 
 SM = os.path.join(ROOT, 'post-sitemap.xml')
 sm = open(SM, encoding='utf-8').read()
-SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E + SITEMAP_URLS_F + SITEMAP_URLS_G + SITEMAP_URLS_H + SITEMAP_URLS_I + SITEMAP_URLS_J + SITEMAP_URLS_K + SITEMAP_URLS_L + SITEMAP_URLS_M + SITEMAP_URLS_N
+SITEMAP_URLS = SITEMAP_URLS + SITEMAP_URLS_C + SITEMAP_URLS_D + SITEMAP_URLS_E + SITEMAP_URLS_F + SITEMAP_URLS_G + SITEMAP_URLS_H + SITEMAP_URLS_I + SITEMAP_URLS_J + SITEMAP_URLS_K + SITEMAP_URLS_L + SITEMAP_URLS_M + SITEMAP_URLS_N + SITEMAP_URLS_O + SITEMAP_URLS_P
 
 missing = [u for u in SITEMAP_URLS if u not in sm]
 if not missing:
