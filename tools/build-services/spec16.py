@@ -5,7 +5,8 @@
 # Титулы сразу с суффиксом «| Помощь специалиста».
 # CATALOG_INSERTS_P — не требуется: карточка 07 уже дополнена из spec15.
 # CATEGORY_PATCHES_P — не требуется: страница категории уже дополнена из spec15.
-# SITEMAP_URLS_P — URL обеих услуг для post-sitemap.xml.
+# SITEMAP_URLS_P — не требуется: все 4 URL этой партии уже добавлены в
+# SITEMAP_URLS_O (spec15), иначе сборщик вставляет дубли в post-sitemap.xml.
 SERVICES_P = {
     'administrirovanie-servera': {
         'cat_slug': 'servery-vps-vpn',
@@ -25,9 +26,8 @@ SERVICES_P = {
     },
 }
 
-SITEMAP_URLS_P = [
-    'https://ipkorotkov.online/uslugi/servery-vps-vpn/administrirovanie-servera/',
-    'https://ipkorotkov.online/uslugi/servery-vps-vpn/pochta-na-domene/',
-]
+# SITEMAP_URLS_P: все 4 URL этой партии уже добавлены в SITEMAP_URLS_O (spec15),
+# иначе сборщик вставляет дубли в post-sitemap.xml.
+SITEMAP_URLS_P = []
 
 NEW_DATE_P = '2026-12-22T00:00:00+00:00'
