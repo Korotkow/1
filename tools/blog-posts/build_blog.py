@@ -162,7 +162,7 @@ def read_body(name):
 
 
 def strip_block(s, start_marker, label):
-    """Remove a self-closing WP block (balanced <div>...</div>)."""
+    """Remove a self-closing WP block (balanced <div>...</div)."""
     i = s.find(start_marker)
     if i == -1:
         print('SKIP strip: %s (not found)' % label)
@@ -180,7 +180,7 @@ def build_page(a):
     out_path = os.path.join(ROOT, 'blog', slug, 'index.html')
     cover = BASE + '/blog/' + slug + '/cover.webp'
     og_title = a['og_title']
-    title = og_title + ' | Коротков'
+    title = og_title  # суффикс снят 21.12 (v3): блог без «| Коротков»
     s = fetch_template()
 
     # structural fixes (identical for every article)
