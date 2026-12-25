@@ -7,9 +7,10 @@
 #   _p2_d.py - covers fetch from Yandex Disk + og:image one-shot (moved here 20.12)
 #   _p2_e.py - mobile header phone (next to burger, <=782px)
 #   _p2_f.py - NAV item "Акции" on all pages (20.12)
+#   _p2_g.py - RuDesktop download links on remote-help pages (25.12)
 import os as _p2_os
 _d = os.path.dirname(os.path.abspath(__file__))
-for _part in ("_p2_a.py", "_p2_b.py", "_p2_c.py", "_p2_d.py", "_p2_e.py", "_p2_f.py"):
+for _part in ("_p2_a.py", "_p2_b.py", "_p2_c.py", "_p2_d.py", "_p2_e.py", "_p2_f.py", "_p2_g.py"):
     _pf = os.path.join(_d, _part)
     if not os.path.isfile(_pf):
         print("P2 PART MISSING:", _part)
